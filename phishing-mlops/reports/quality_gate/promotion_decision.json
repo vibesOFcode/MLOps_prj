@@ -1,0 +1,29 @@
+{
+  "decision": "PROMOTE",
+  "reasons": [
+    "Aucun champion en place : premier déploiement"
+  ],
+  "deltas": {},
+  "model_name": "phishing-url-detector",
+  "challenger_version": 1,
+  "champion_version": null,
+  "challenger_metrics": {
+    "n": 35418,
+    "accuracy": 0.8790727878479869,
+    "precision": 0.935522627152583,
+    "recall": 0.7705502045124687,
+    "f1": 0.8450602322468617,
+    "fpr": 0.039733464955577495,
+    "fnr": 0.22944979548753133,
+    "roc_auc": 0.9075937294001051,
+    "pr_auc": 0.9222049385422799,
+    "brier": 0.09540524778099398,
+    "tp": 11680,
+    "tn": 19455,
+    "fp": 805,
+    "fn": 3478
+  },
+  "champion_metrics": null,
+  "applied": true,
+  "policy_version": 1
+}

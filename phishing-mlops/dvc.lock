@@ -1,0 +1,360 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python -m src.data.download
+    deps:
+    - path: src/common.py
+      hash: md5
+      md5: 784c049629821c4f82bbbd0f7962d7b2
+      size: 2760
+    - path: src/data/download.py
+      hash: md5
+      md5: dde5700fb84f8cfcd741da3b06020dbe
+      size: 2317
+    params:
+      params.yaml:
+        ingest:
+          url: 
+            https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip
+          csv_name: PhiUSIIL_Phishing_URL_Dataset.csv
+          expected_rows: 235795
+          expected_sha256: 
+            a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6
+    outs:
+    - path: data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+      hash: md5
+      md5: 769ba530b3629c4c2f9896abf642aefa
+      size: 56854345
+    - path: reports/data_quality/provenance.json
+      hash: md5
+      md5: 6863ffd365584bd4b3fa675f42c0f969
+      size: 742
+  clean:
+    cmd: python -m src.data.clean
+    deps:
+    - path: data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+      hash: md5
+      md5: 769ba530b3629c4c2f9896abf642aefa
+      size: 56854345
+    - path: src/common.py
+      hash: md5
+      md5: 784c049629821c4f82bbbd0f7962d7b2
+      size: 2760
+    - path: src/data/clean.py
+      hash: md5
+      md5: 0acb9985ec315c3eb696c75c058d750c
+      size: 5083
+    - path: src/features/url_parsing.py
+      hash: md5
+      md5: 41d909f9980ed2ba969c40443fb2246a
+      size: 2868
+    params:
+      params.yaml:
+        ingest.csv_name: PhiUSIIL_Phishing_URL_Dataset.csv
+        ingest.expected_rows: 235795
+    outs:
+    - path: data/interim/clean.csv
+      hash: md5
+      md5: 6b666e49f2db121152df4157bca6dbd8
+      size: 13603105
+    - path: reports/data_quality/data_quality.json
+      hash: md5
+      md5: dcbf1eea572722310262d7c8d2c56ce5
+      size: 2085
+    - path: reports/data_quality/data_quality.md
+      hash: md5
+      md5: d4350786fcaa447c36d5dada17ea3f91
+      size: 862
+  split:
+    cmd: python -m src.data.split
+    deps:
+    - path: data/interim/clean.csv
+      hash: md5
+      md5: 6b666e49f2db121152df4157bca6dbd8
+      size: 13603105
+    - path: src/data/split.py
+      hash: md5
+      md5: ec2da503518faf52297a88804d99da93
+      size: 2861
+    params:
+      params.yaml:
+        split:
+          seed: 42
+          val_size: 0.15
+          test_size: 0.15
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 47668e017258f7b216155a7f32e25b14.dir
+      size: 13603149
+      nfiles: 3
+    - path: reports/data_quality/split_manifest.json
+      hash: md5
+      md5: 36392b6584151810ae429defb1285b04
+      size: 808
+  features:
+    cmd: python -m src.features.build_features
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 47668e017258f7b216155a7f32e25b14.dir
+      size: 13603149
+      nfiles: 3
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 274bcd004bb06ced446f90dc3b829d7b
+      size: 837
+    - path: src/features/url_features.py
+      hash: md5
+      md5: b05b21795a77f0ee6ad5a31690d0e6df
+      size: 4135
+    - path: src/features/url_parsing.py
+      hash: md5
+      md5: 41d909f9980ed2ba969c40443fb2246a
+      size: 2868
+    outs:
+    - path: data/features
+      hash: md5
+      md5: 499da833a991e7cf10af3cdb068a9ae9.dir
+      size: 46839736
+      nfiles: 4
+  train:
+    cmd: python -m src.training.train
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 499da833a991e7cf10af3cdb068a9ae9.dir
+      size: 46839736
+      nfiles: 4
+    - path: data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+      hash: md5
+      md5: 769ba530b3629c4c2f9896abf642aefa
+      size: 56854345
+    - path: src/evaluation/metrics.py
+      hash: md5
+      md5: 91082ce78bb91bd10551505b8d573801
+      size: 1427
+    - path: src/features/url_features.py
+      hash: md5
+      md5: b05b21795a77f0ee6ad5a31690d0e6df
+      size: 4135
+    - path: src/training/models.py
+      hash: md5
+      md5: cd64f60a81fc67b02e5a6377f76c8795
+      size: 961
+    - path: src/training/train.py
+      hash: md5
+      md5: b57e133a45313094a4fe9c03eba20c1d
+      size: 3992
+    params:
+      params.yaml:
+        mlflow:
+          experiment: phishing-url-detection
+          model_name: phishing-url-detector
+        train:
+          seed: 42
+          decision_threshold: 0.5
+          selection_metric: pr_auc
+          logistic_regression:
+            C: 1.0
+            max_iter: 2000
+            class_weight: balanced
+          random_forest:
+            n_estimators: 150
+            max_depth: 24
+            min_samples_leaf: 3
+            class_weight: balanced_subsample
+            n_jobs: -1
+    outs:
+    - path: models
+      hash: md5
+      md5: 98e56190099bf4d38d43c77f3706d6eb.dir
+      size: 156053285
+      nfiles: 4
+  evaluate:
+    cmd: python -m src.evaluation.evaluate
+    deps:
+    - path: data/features/test.csv
+      hash: md5
+      md5: 372f412c187faf29d6798e21f275cff1
+      size: 7047858
+    - path: models
+      hash: md5
+      md5: 98e56190099bf4d38d43c77f3706d6eb.dir
+      size: 156053285
+      nfiles: 4
+    - path: src/evaluation/evaluate.py
+      hash: md5
+      md5: f0ff8c3c483c11bd8c8007a475ec6b38
+      size: 4243
+    - path: src/evaluation/metrics.py
+      hash: md5
+      md5: 91082ce78bb91bd10551505b8d573801
+      size: 1427
+    params:
+      params.yaml:
+        train.decision_threshold: 0.5
+    outs:
+    - path: reports/model_evaluation/confusion_matrices.png
+      hash: md5
+      md5: 6039f67892b660416dcd126650525b01
+      size: 46477
+    - path: reports/model_evaluation/evaluation.json
+      hash: md5
+      md5: 205880a8a705efc1b3678805056b9d11
+      size: 2909
+    - path: reports/model_evaluation/feature_importance_random_forest.csv
+      hash: md5
+      md5: b5559f96ccb3c10a857345cfd2daa932
+      size: 1097
+    - path: reports/model_evaluation/metrics.json
+      hash: md5
+      md5: cd831d561ee8c7c863a1023abf5e9778
+      size: 331
+    - path: reports/model_evaluation/model_comparison.md
+      hash: md5
+      md5: f30695ae965f3b48053e1ba9f7af0ced
+      size: 1298
+    - path: reports/model_evaluation/roc_pr_curves.png
+      hash: md5
+      md5: 443bd6c4d5d124e92c8bbbf9704cd1d2
+      size: 96355
+  validate:
+    cmd: python -m src.validation.run_validation
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 499da833a991e7cf10af3cdb068a9ae9.dir
+      size: 46839736
+      nfiles: 4
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 09160d17579001fbc763f9bda406c286
+      size: 2086030
+    - path: models/candidate.joblib
+      hash: md5
+      md5: b0022c9b08b70f0e2382893b7b2abf0a
+      size: 78023538
+    - path: reports/data_quality/data_quality.json
+      hash: md5
+      md5: dcbf1eea572722310262d7c8d2c56ce5
+      size: 2085
+    - path: reports/data_quality/provenance.json
+      hash: md5
+      md5: 6863ffd365584bd4b3fa675f42c0f969
+      size: 742
+    - path: reports/data_quality/split_manifest.json
+      hash: md5
+      md5: 36392b6584151810ae429defb1285b04
+      size: 808
+    - path: reports/model_evaluation/evaluation.json
+      hash: md5
+      md5: 205880a8a705efc1b3678805056b9d11
+      size: 2909
+    - path: src/features
+      hash: md5
+      md5: e4563eb1ceaea9a0d1cf2b2706f181cb.dir
+      size: 7840
+      nfiles: 4
+    - path: src/validation
+      hash: md5
+      md5: d861e82abfff1124f7d1a7ef1fee555c.dir
+      size: 6201
+      nfiles: 5
+    outs:
+    - path: reports/quality_gate/validation_measurements.json
+      hash: md5
+      md5: 093199bfa5fbf3388ddc8a9aa6871925
+      size: 2468
+  quality_gate:
+    cmd: python -m mlops.quality_gate.gate
+    deps:
+    - path: mlops/quality_gate/gate.py
+      hash: md5
+      md5: 024ed1a9fed22a9dfc61473b35aac9be
+      size: 4825
+    - path: mlops/quality_gate/thresholds.yaml
+      hash: md5
+      md5: 2560a76faf888b9e0cb202ac54525813
+      size: 6052
+    - path: reports/quality_gate/validation_measurements.json
+      hash: md5
+      md5: 093199bfa5fbf3388ddc8a9aa6871925
+      size: 2468
+    outs:
+    - path: reports/quality_gate/quality_gate.json
+      hash: md5
+      md5: 459a982b69e525b9acab8caa02c627e4
+      size: 9186
+    - path: reports/quality_gate/validation_report.md
+      hash: md5
+      md5: 2ea35a42114fc8c316721df23fba1c0b
+      size: 3518
+  drift_reference:
+    cmd: python -m mlops.drift.drift build-reference
+    deps:
+    - path: data/features/val.csv
+      hash: md5
+      md5: 871df06f6192b95d75f3569b5e319c83
+      size: 7017138
+    - path: mlops/drift/drift.py
+      hash: md5
+      md5: d8a49f1a569869ebec4d6eb551667fe1
+      size: 8885
+    - path: mlops/drift/retraining_policy.yaml
+      hash: md5
+      md5: 835926b94067668dbabd0a6121d1776a
+      size: 1258
+    - path: models/candidate.joblib
+      hash: md5
+      md5: b0022c9b08b70f0e2382893b7b2abf0a
+      size: 78023538
+    - path: reports/model_evaluation/feature_importance_random_forest.csv
+      hash: md5
+      md5: b5559f96ccb3c10a857345cfd2daa932
+      size: 1097
+    params:
+      params.yaml:
+        drift:
+          n_bins: 10
+    outs:
+    - path: mlops/drift/reference_profile.json
+      hash: md5
+      md5: e083441629a02240fa41cb6d4eee7228
+      size: 9770
+  drift_check:
+    cmd: python -m mlops.drift.drift check
+    deps:
+    - path: data/features/test.csv
+      hash: md5
+      md5: 372f412c187faf29d6798e21f275cff1
+      size: 7047858
+    - path: data/features/val.csv
+      hash: md5
+      md5: 871df06f6192b95d75f3569b5e319c83
+      size: 7017138
+    - path: mlops/drift/drift.py
+      hash: md5
+      md5: d8a49f1a569869ebec4d6eb551667fe1
+      size: 8885
+    - path: mlops/drift/reference_profile.json
+      hash: md5
+      md5: e083441629a02240fa41cb6d4eee7228
+      size: 9770
+    - path: mlops/drift/retraining_policy.yaml
+      hash: md5
+      md5: 835926b94067668dbabd0a6121d1776a
+      size: 1258
+    - path: models/candidate.joblib
+      hash: md5
+      md5: b0022c9b08b70f0e2382893b7b2abf0a
+      size: 78023538
+    outs:
+    - path: reports/drift/drift_report.json
+      hash: md5
+      md5: 18ec8245e6dfd1e5122c469091499878
+      size: 6543
+    - path: reports/drift/drift_report.md
+      hash: md5
+      md5: 3b570a79a6cce8f4c525e5ea08b55cc3
+      size: 775

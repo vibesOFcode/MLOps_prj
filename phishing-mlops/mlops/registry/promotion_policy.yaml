@@ -1,0 +1,31 @@
+# Politique de promotion champion / challenger — version 1
+# Le challenger est le modèle portant l'alias `candidate` dans le MLflow Model Registry.
+# Le champion est le modèle portant l'alias `champion` (celui servi par l'API du membre B).
+version: 1
+model_name: phishing-url-detector
+
+# 1. Pré-condition : le challenger doit avoir un Quality Gate = PASS.
+require_gate_status: PASS
+
+# 2. Comparaison sur le MÊME jeu de test figé (reports/…/test), même seuil de décision.
+min_gain:                 # au moins UN de ces gains est requis
+  f1: 0.005               # +0.5 pt de F1 phishing
+  pr_auc: 0.005
+
+# 3. Garde-fous : aucune régression au-delà de ces tolérances (challenger - champion).
+guardrails:
+  max_recall_drop: 0.01
+  max_fpr_increase: 0.005
+  max_precision_drop: 0.02
+  max_latency_p95_ratio: 1.5   # le challenger ne doit pas être > 1,5x plus lent
+
+# 4. Information statistique : IC95 % bootstrap de l'écart de F1 (rapporté, non bloquant).
+bootstrap:
+  n_resamples: 500
+  seed: 7
+
+# 5. Premier déploiement : sans champion, le challenger est promu s'il a PASS.
+bootstrap_when_no_champion: true
+
+# 6. Retour arrière : l'alias `previous` conserve l'ancien champion (voir docs/PROMOTION_POLICY.md).
+keep_previous_alias: previous

@@ -1,0 +1,150 @@
+# Pipeline Membre A — du dataset brut au Quality Gate.
+# Reproduire : dvc repro      (téléchargement UCI ; hors-ligne : PHISHING_LOCAL_CSV=/chemin/fichier.csv dvc repro)
+# Les étapes registre (register / promote) ont des effets de bord MLflow : elles sont lancées via `make register` / `make promote`.
+stages:
+  ingest:
+    cmd: python -m src.data.download
+    deps:
+      - src/data/download.py
+      - src/common.py
+    params:
+      - ingest
+    outs:
+      - data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+      - reports/data_quality/provenance.json:
+          cache: false
+
+  clean:
+    cmd: python -m src.data.clean
+    deps:
+      - data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+      - src/data/clean.py
+      - src/features/url_parsing.py
+      - src/common.py
+    params:
+      - ingest.csv_name
+      - ingest.expected_rows
+    outs:
+      - data/interim/clean.csv
+      - reports/data_quality/data_quality.json:
+          cache: false
+      - reports/data_quality/data_quality.md:
+          cache: false
+
+  split:
+    cmd: python -m src.data.split
+    deps:
+      - data/interim/clean.csv
+      - src/data/split.py
+    params:
+      - split
+    outs:
+      - data/processed
+      - reports/data_quality/split_manifest.json:
+          cache: false
+
+  features:
+    cmd: python -m src.features.build_features
+    deps:
+      - data/processed
+      - src/features/build_features.py
+      - src/features/url_features.py
+      - src/features/url_parsing.py
+    outs:
+      - data/features
+
+  train:
+    cmd: python -m src.training.train
+    deps:
+      - data/features
+      - data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+      - src/training/train.py
+      - src/training/models.py
+      - src/evaluation/metrics.py
+      - src/features/url_features.py
+    params:
+      - train
+      - mlflow
+    outs:
+      - models
+
+  evaluate:
+    cmd: python -m src.evaluation.evaluate
+    deps:
+      - models
+      - data/features/test.csv
+      - src/evaluation/evaluate.py
+      - src/evaluation/metrics.py
+    params:
+      - train.decision_threshold
+    metrics:
+      - reports/model_evaluation/metrics.json:
+          cache: false
+    outs:
+      - reports/model_evaluation/evaluation.json:
+          cache: false
+      - reports/model_evaluation/model_comparison.md:
+          cache: false
+      - reports/model_evaluation/roc_pr_curves.png:
+          cache: false
+      - reports/model_evaluation/confusion_matrices.png:
+          cache: false
+      - reports/model_evaluation/feature_importance_random_forest.csv:
+          cache: false
+
+  validate:
+    cmd: python -m src.validation.run_validation
+    deps:
+      - models/candidate.joblib
+      - data/features
+      - data/processed/test.csv
+      - reports/data_quality/data_quality.json
+      - reports/data_quality/split_manifest.json
+      - reports/data_quality/provenance.json
+      - reports/model_evaluation/evaluation.json
+      - src/validation
+      - src/features
+    outs:
+      - reports/quality_gate/validation_measurements.json:
+          cache: false
+
+  quality_gate:
+    cmd: python -m mlops.quality_gate.gate
+    deps:
+      - reports/quality_gate/validation_measurements.json
+      - mlops/quality_gate/thresholds.yaml
+      - mlops/quality_gate/gate.py
+    outs:
+      - reports/quality_gate/quality_gate.json:
+          cache: false
+      - reports/quality_gate/validation_report.md:
+          cache: false
+
+  drift_reference:
+    cmd: python -m mlops.drift.drift build-reference
+    deps:
+      - models/candidate.joblib
+      - data/features/val.csv
+      - reports/model_evaluation/feature_importance_random_forest.csv
+      - mlops/drift/drift.py
+      - mlops/drift/retraining_policy.yaml
+    params:
+      - drift
+    outs:
+      - mlops/drift/reference_profile.json:
+          cache: false
+
+  drift_check:
+    cmd: python -m mlops.drift.drift check
+    deps:
+      - models/candidate.joblib
+      - data/features/test.csv
+      - data/features/val.csv
+      - mlops/drift/reference_profile.json
+      - mlops/drift/drift.py
+      - mlops/drift/retraining_policy.yaml
+    outs:
+      - reports/drift/drift_report.json:
+          cache: false
+      - reports/drift/drift_report.md:
+          cache: false

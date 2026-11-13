@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "strategy": "GroupShuffleSplit sur l'hôte (sans www.)",
+  "overall_phishing_rate": 0.4270722691931852,
+  "splits": {
+    "train": {
+      "n_rows": 164641,
+      "share": 0.6994986616816077,
+      "n_groups": 153365,
+      "phishing_rate": 0.4270017796296184
+    },
+    "val": {
+      "n_rows": 35311,
+      "share": 0.15002336746399286,
+      "n_groups": 32864,
+      "phishing_rate": 0.4264959927501345
+    },
+    "test": {
+      "n_rows": 35418,
+      "share": 0.15047797085439946,
+      "n_groups": 32865,
+      "phishing_rate": 0.42797447625501156
+    }
+  },
+  "group_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "url_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "max_phishing_rate_deviation": 0.0009022070618263656
+}

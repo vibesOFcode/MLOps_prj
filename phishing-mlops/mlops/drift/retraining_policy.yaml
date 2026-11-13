@@ -1,0 +1,27 @@
+# Critères de réentraînement — version 1
+# Les seuils PSI suivent la convention usuelle : < 0,10 stable · 0,10–0,25 modérée · >= 0,25 significative.
+version: 1
+psi:
+  moderate: 0.10
+  significant: 0.25
+
+triggers:
+  feature_drift:            # dérive des données d'entrée
+    share_significant_features: 0.20   # >= 20 % des caractéristiques en dérive significative
+    top_k_important: 5                 # OU au moins une des k caractéristiques les plus importantes
+  prediction_drift:         # dérive de la distribution des scores du modèle
+    psi_significant: 0.25
+  performance_degradation:  # nécessite des étiquettes réelles (retours utilisateurs, threat-intel)
+    min_labeled_samples: 500
+    max_recall_drop: 0.03   # vs rappel de référence du champion
+    max_fpr_ratio: 2.0      # FPR courant / FPR de référence
+  scheduled:
+    max_model_age_days: 90
+
+guards:
+  # Évite de réentraîner sur du bruit : les déclencheurs « données » et « calendrier »
+  # n'autorisent le réentraînement que s'il y a assez de nouvelles données étiquetées.
+  min_new_labeled_samples: 20000
+  # La dégradation de performance avérée contourne ce garde-fou (urgence).
+  performance_bypasses_min_samples: true
+  cooldown_days: 7

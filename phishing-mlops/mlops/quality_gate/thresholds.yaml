@@ -1,0 +1,41 @@
+# Seuils d'acceptation du Quality Gate — version 1 (baseline lexicale).
+# severity: blocking -> un échec donne FAIL (le modèle n'est pas enregistré)
+#           warning  -> n'empêche pas le PASS mais figure dans le rapport et les tags du registre
+# NB : les seuils de performance sont un plancher « baseline v1 » proposé par le membre A.
+#      À valider avec l'équipe / l'encadrant et à relever à chaque amélioration du modèle.
+version: 1
+checks:
+  # ---- Données ---------------------------------------------------------------
+  - {id: data.min_rows,            source: data.n_rows_clean,              op: ">=", threshold: 200000, severity: blocking, description: "Volume minimal après nettoyage"}
+  - {id: data.rows_match_expected, source: data.raw_rows_match_expected,   op: "==", threshold: 1,      severity: blocking, description: "Nombre de lignes brutes conforme à la source (235 795)"}
+  - {id: data.no_nulls,            source: data.null_cells,                op: "==", threshold: 0,      severity: blocking, description: "Aucune valeur manquante après nettoyage"}
+  - {id: data.minority_rate,       source: data.minority_class_rate,       op: ">=", threshold: 0.30,   severity: blocking, description: "Classe minoritaire >= 30 %"}
+  - {id: data.no_group_leak,       source: data.group_overlap_total,       op: "==", threshold: 0,      severity: blocking, description: "Aucun domaine partagé entre train/val/test"}
+  - {id: data.no_url_leak,         source: data.url_overlap_total,         op: "==", threshold: 0,      severity: blocking, description: "Aucune URL partagée entre train/val/test"}
+  - {id: data.split_stratified,    source: data.max_phishing_rate_deviation, op: "<=", threshold: 0.02,  severity: blocking, description: "Taux de phishing de chaque split à +/- 2 pts du global"}
+  - {id: data.license_documented,  source: data.license_documented,        op: "==", threshold: 1,      severity: blocking, description: "Licence et citation documentées"}
+  # ---- Caractéristiques -------------------------------------------------------
+  - {id: features.schema,          source: features.schema_matches,        op: "==", threshold: 1,      severity: blocking, description: "Schéma (noms, ordre, version) identique partout"}
+  - {id: features.no_nan,          source: features.nan_count,             op: "==", threshold: 0,      severity: blocking, description: "Aucun NaN"}
+  - {id: features.no_inf,          source: features.inf_count,             op: "==", threshold: 0,      severity: blocking, description: "Aucune valeur infinie"}
+  - {id: features.non_negative,    source: features.negative_count,        op: "==", threshold: 0,      severity: blocking, description: "Valeurs >= 0 (hypothèse du log1p)"}
+  - {id: features.no_constant,     source: features.constant_features,      op: "==", threshold: 0,      severity: warning,  description: "Aucune caractéristique constante"}
+  - {id: features.train_serve,     source: features.recompute_max_abs_diff, op: "<=", threshold: 1.0e-9, severity: blocking, description: "Ré-extraction depuis l'URL == matrice stockée (cohérence serving)"}
+  # ---- Performance sur le test (classe positive = phishing) --------------------
+  - {id: perf.roc_auc,             source: metrics.test.roc_auc,           op: ">=", threshold: 0.90,   severity: blocking, description: "ROC-AUC"}
+  - {id: perf.pr_auc,              source: metrics.test.pr_auc,            op: ">=", threshold: 0.90,   severity: blocking, description: "PR-AUC (phishing)"}
+  - {id: perf.recall,              source: metrics.test.recall,            op: ">=", threshold: 0.75,   severity: blocking, description: "Rappel phishing : part des phishings détectés"}
+  - {id: perf.precision,           source: metrics.test.precision,         op: ">=", threshold: 0.90,   severity: blocking, description: "Précision phishing"}
+  - {id: perf.f1,                  source: metrics.test.f1,                op: ">=", threshold: 0.80,   severity: blocking, description: "F1 phishing"}
+  - {id: perf.fpr,                 source: metrics.test.fpr,               op: "<=", threshold: 0.05,   severity: blocking, description: "Taux de faux positifs (sites légitimes bloqués)"}
+  - {id: perf.brier,               source: metrics.test.brier,             op: "<=", threshold: 0.12,   severity: blocking, description: "Score de Brier (calibration)"}
+  # ---- Surapprentissage ---------------------------------------------------------
+  - {id: overfit.train_val,        source: metrics.gaps.train_val_f1,      op: "<=", threshold: 0.03,   severity: blocking, description: "Écart F1 train - val"}
+  - {id: overfit.val_test,         source: metrics.gaps.val_test_f1_abs,   op: "<=", threshold: 0.02,   severity: blocking, description: "Écart F1 val-test (valeur absolue)"}
+  # ---- Robustesse et exploitation -----------------------------------------------
+  - {id: model.proba_range,        source: model.proba_in_range,           op: "==", threshold: 1,      severity: blocking, description: "Probabilités dans [0, 1]"}
+  - {id: model.deterministic,      source: model.deterministic,            op: "==", threshold: 1,      severity: blocking, description: "Prédictions déterministes"}
+  - {id: model.scheme_invariance,  source: model.scheme_www_invariance,    op: ">=", threshold: 0.99,   severity: blocking, description: "Prédiction invariante au schéma http/https et à www."}
+  - {id: model.latency,            source: model.latency_p95_ms,           op: "<=", threshold: 100,    severity: blocking, description: "Latence p95 unitaire (extraction + prédiction), ms"}
+  - {id: model.size,               source: model.size_mb,                  op: "<=", threshold: 200,    severity: blocking, description: "Taille du modèle sérialisé, Mo"}
+  - {id: model.legit_path_flip,    source: model.legit_path_flip_rate,     op: "<=", threshold: 0.20,   severity: warning,  description: "Part d'URL légitimes basculant en phishing quand on ajoute /index.html (artefact du dataset : voir docs/LIMITATIONS.md)"}

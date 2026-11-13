@@ -1,0 +1,11 @@
+{
+  "candidate": "random_forest",
+  "test_accuracy": 0.8790727878479869,
+  "test_precision": 0.935522627152583,
+  "test_recall": 0.7705502045124687,
+  "test_f1": 0.8450602322468617,
+  "test_fpr": 0.039733464955577495,
+  "test_roc_auc": 0.9075937294001051,
+  "test_pr_auc": 0.9222049385422799,
+  "test_brier": 0.09540524778099398
+}

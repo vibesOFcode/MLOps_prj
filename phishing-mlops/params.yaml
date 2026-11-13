@@ -1,0 +1,32 @@
+ingest:
+  url: https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip
+  csv_name: PhiUSIIL_Phishing_URL_Dataset.csv
+  expected_rows: 235795
+  expected_sha256: a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6   # SHA-256 du fichier utilisé pour ce rapport (un écart n'affiche qu'un avertissement)
+
+split:
+  seed: 42
+  val_size: 0.15
+  test_size: 0.15
+
+train:
+  seed: 42
+  decision_threshold: 0.5
+  selection_metric: pr_auc        # choisi sur la validation uniquement, jamais sur le test
+  logistic_regression:
+    C: 1.0
+    max_iter: 2000
+    class_weight: balanced
+  random_forest:
+    n_estimators: 150
+    max_depth: 24
+    min_samples_leaf: 3
+    class_weight: balanced_subsample
+    n_jobs: -1
+
+mlflow:
+  experiment: phishing-url-detection
+  model_name: phishing-url-detector
+
+drift:
+  n_bins: 10

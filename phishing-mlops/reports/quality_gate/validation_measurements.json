@@ -1,0 +1,90 @@
+{
+  "candidate": "random_forest",
+  "candidate_run_id": "73a8f91115814782841596e2d8476f05",
+  "data": {
+    "n_rows_clean": 235370,
+    "raw_rows_match_expected": 1,
+    "null_cells": 0,
+    "minority_class_rate": 0.4270722691931852,
+    "group_overlap_total": 0,
+    "url_overlap_total": 0,
+    "max_phishing_rate_deviation": 0.0009022070618263656,
+    "license_documented": 1,
+    "provenance_sha256_recorded": 1
+  },
+  "features": {
+    "n_features": 34,
+    "feature_version": "1.0.0",
+    "schema_matches": 1,
+    "nan_count": 0,
+    "inf_count": 0,
+    "negative_count": 0,
+    "constant_features": 0,
+    "recompute_max_abs_diff": 8.881784197001252e-16
+  },
+  "metrics": {
+    "train": {
+      "n": 164641,
+      "accuracy": 0.8875674953383422,
+      "precision": 0.9485545027801354,
+      "recall": 0.7789394327330659,
+      "f1": 0.855420087008818,
+      "fpr": 0.03148220778257137,
+      "fnr": 0.22106056726693407,
+      "roc_auc": 0.9240606803913416,
+      "pr_auc": 0.9328431502597749,
+      "brier": 0.08831403348524873,
+      "tp": 54761,
+      "tn": 91369,
+      "fp": 2970,
+      "fn": 15541
+    },
+    "val": {
+      "n": 35311,
+      "accuracy": 0.8792444280819008,
+      "precision": 0.9346215780998389,
+      "recall": 0.7707835325365205,
+      "f1": 0.8448326055312955,
+      "fpr": 0.040096785343933634,
+      "fnr": 0.22921646746347943,
+      "roc_auc": 0.9047944429547295,
+      "pr_auc": 0.92006640995924,
+      "brier": 0.0962116434754174,
+      "tp": 11608,
+      "tn": 19439,
+      "fp": 812,
+      "fn": 3452
+    },
+    "test": {
+      "n": 35418,
+      "accuracy": 0.8790727878479869,
+      "precision": 0.935522627152583,
+      "recall": 0.7705502045124687,
+      "f1": 0.8450602322468617,
+      "fpr": 0.039733464955577495,
+      "fnr": 0.22944979548753133,
+      "roc_auc": 0.9075937294001051,
+      "pr_auc": 0.9222049385422799,
+      "brier": 0.09540524778099398,
+      "tp": 11680,
+      "tn": 19455,
+      "fp": 805,
+      "fn": 3478
+    },
+    "gaps": {
+      "train_val_f1": 0.010587481477522531,
+      "val_test_f1_abs": 0.00022762671556619818
+    }
+  },
+  "model": {
+    "proba_in_range": 1,
+    "deterministic": 1,
+    "scheme_www_invariance": 1.0,
+    "legit_path_flip_rate": 0.9448051948051948,
+    "latency_p50_ms": 7.264399500058971,
+    "latency_p95_ms": 11.099655649996976,
+    "size_mb": 78.023538,
+    "n_legit_probed": 308
+  },
+  "train_summary": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6"
+}

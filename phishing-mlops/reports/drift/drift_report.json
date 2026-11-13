@@ -1,0 +1,228 @@
+{
+  "drift": {
+    "n_current_rows": 35418,
+    "features": {
+      "url_len": {
+        "psi": 0.001681654596995548,
+        "status": "stable",
+        "ks_stat": 0.021103037266535396,
+        "ks_pvalue": 2.848725722298306e-07
+      },
+      "host_len": {
+        "psi": 0.0068933956565794974,
+        "status": "stable",
+        "ks_stat": 0.01868546792844561,
+        "ks_pvalue": 8.569180977779546e-06
+      },
+      "path_len": {
+        "psi": 0.0008473396749492449,
+        "status": "stable",
+        "ks_stat": 0.01952559762286754,
+        "ks_pvalue": 2.75158699757664e-06
+      },
+      "query_len": {
+        "psi": 0.008412426643005908,
+        "status": "stable",
+        "ks_stat": 0.014824427419170783,
+        "ks_pvalue": 0.00083444813861836
+      },
+      "n_dots_host": {
+        "psi": 0.0031512572388102695,
+        "status": "stable",
+        "ks_stat": 0.01687374517448792,
+        "ks_pvalue": 8.37589529325448e-05
+      },
+      "n_subdomains": {
+        "psi": 0.0039015381974119917,
+        "status": "stable",
+        "ks_stat": 0.01643978749595576,
+        "ks_pvalue": 0.00013970520541198755
+      },
+      "tld_len": {
+        "psi": 0.0010172637583857546,
+        "status": "stable",
+        "ks_stat": 0.01004357513130194,
+        "ks_pvalue": 0.05608466576471982
+      },
+      "tld_is_common": {
+        "psi": 0.00025294741634054646,
+        "status": "stable",
+        "ks_stat": 0.007306222800724793,
+        "ks_pvalue": 0.30031908605839497
+      },
+      "is_ip": {
+        "psi": 2.3177696649219945e-05,
+        "status": "stable",
+        "ks_stat": 0.00021988493972291412,
+        "ks_pvalue": 1.0
+      },
+      "has_port": {
+        "psi": 1.447253174500982e-05,
+        "status": "stable",
+        "ks_stat": 5.689624163041085e-05,
+        "ks_pvalue": 1.0
+      },
+      "has_userinfo_at": {
+        "psi": 1.5810576251122832e-06,
+        "status": "stable",
+        "ks_stat": 8.461713769236656e-05,
+        "ks_pvalue": 1.0
+      },
+      "has_punycode": {
+        "psi": 9.720388797636098e-05,
+        "status": "stable",
+        "ks_stat": 0.00025248251942400213,
+        "ks_pvalue": 1.0
+      },
+      "n_hyphens_host": {
+        "psi": 0.0018358385225399874,
+        "status": "stable",
+        "ks_stat": 0.015665191186412075,
+        "ks_pvalue": 0.00033683285217660274
+      },
+      "n_hyphens_url": {
+        "psi": 0.0007650013541465561,
+        "status": "stable",
+        "ks_stat": 0.006213590597193619,
+        "ks_pvalue": 0.5001248212990959
+      },
+      "n_underscores": {
+        "psi": 0.005123632119491727,
+        "status": "stable",
+        "ks_stat": 0.00933432350400687,
+        "ks_pvalue": 0.09122350939650015
+      },
+      "n_slashes": {
+        "psi": 0.002003074665397215,
+        "status": "stable",
+        "ks_stat": 0.019663433699672495,
+        "ks_pvalue": 2.2728426546070673e-06
+      },
+      "n_digits": {
+        "psi": 0.0019489480948445238,
+        "status": "stable",
+        "ks_stat": 0.01589408028000605,
+        "ks_pvalue": 0.00026085238913905383
+      },
+      "digit_ratio": {
+        "psi": 0.0010254169862598903,
+        "status": "stable",
+        "ks_stat": 0.007818674376531609,
+        "ks_pvalue": 0.22868034955107264
+      },
+      "n_letters": {
+        "psi": 0.003186999837264384,
+        "status": "stable",
+        "ks_stat": 0.02049856757193058,
+        "ks_pvalue": 6.936034078311698e-07
+      },
+      "letter_ratio": {
+        "psi": 0.0013305103259889297,
+        "status": "stable",
+        "ks_stat": 0.008445960297999766,
+        "ks_pvalue": 0.15950754466820205
+      },
+      "uppercase_ratio": {
+        "psi": 7.97183064412688e-10,
+        "status": "stable",
+        "ks_stat": 2.823423118192281e-05,
+        "ks_pvalue": 1.0
+      },
+      "n_special": {
+        "psi": 0.004448060948665887,
+        "status": "stable",
+        "ks_stat": 0.017450216516198047,
+        "ks_pvalue": 4.158485749929348e-05
+      },
+      "special_ratio": {
+        "psi": 0.001404106480806347,
+        "status": "stable",
+        "ks_stat": 0.01247292319158988,
+        "ks_pvalue": 0.008091008857473731
+      },
+      "n_equals": {
+        "psi": 0.007470781166986022,
+        "status": "stable",
+        "ks_stat": 0.01324382380810507,
+        "ks_pvalue": 0.004011251836480051
+      },
+      "n_ampersands": {
+        "psi": 0.0059969611038102975,
+        "status": "stable",
+        "ks_stat": 0.009173730369807176,
+        "ks_pvalue": 0.10134174336142354
+      },
+      "n_percent": {
+        "psi": 7.444731985005028e-06,
+        "status": "stable",
+        "ks_stat": 0.0003057854152150874,
+        "ks_pvalue": 1.0
+      },
+      "host_digit_ratio": {
+        "psi": 0.0003121632571017955,
+        "status": "stable",
+        "ks_stat": 0.0035324372680215488,
+        "ks_pvalue": 0.9795561948737844
+      },
+      "longest_digit_run": {
+        "psi": 0.0010083537475143224,
+        "status": "stable",
+        "ks_stat": 0.010174090185742668,
+        "ks_pvalue": 0.05108354399241333
+      },
+      "longest_token_len": {
+        "psi": 0.003357126311214995,
+        "status": "stable",
+        "ks_stat": 0.016707168727667976,
+        "ks_pvalue": 0.00010209412860540927
+      },
+      "n_tokens": {
+        "psi": 0.002568013603945575,
+        "status": "stable",
+        "ks_stat": 0.01717591485541603,
+        "ks_pvalue": 5.819776875525648e-05
+      },
+      "path_depth": {
+        "psi": 0.007823343000631627,
+        "status": "stable",
+        "ks_stat": 0.019660267333512338,
+        "ks_pvalue": 2.2828791194117316e-06
+      },
+      "entropy_url": {
+        "psi": 0.0020725328043904334,
+        "status": "stable",
+        "ks_stat": 0.01767659970283597,
+        "ks_pvalue": 3.1385038837470524e-05
+      },
+      "entropy_host": {
+        "psi": 0.0038362016627829397,
+        "status": "stable",
+        "ks_stat": 0.011690744394597608,
+        "ks_pvalue": 0.015795111123032196
+      },
+      "n_suspicious_keywords": {
+        "psi": 9.046009161758976e-05,
+        "status": "stable",
+        "ks_stat": 0.0018758616583856025,
+        "ks_pvalue": 0.9999999702375448
+      }
+    },
+    "score": {
+      "psi": 0.00014982202911706938,
+      "status": "stable"
+    },
+    "summary": {
+      "n_significant": 0,
+      "n_moderate": 0,
+      "share_significant": 0.0,
+      "top_features_significant": []
+    }
+  },
+  "retraining_decision": {
+    "retrain": false,
+    "triggers": [],
+    "blocked_by": []
+  },
+  "policy_version": 1,
+  "current_data": "/home/claude/phishing-mlops/data/features/test.csv"
+}

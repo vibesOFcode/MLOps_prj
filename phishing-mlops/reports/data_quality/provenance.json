@@ -1,0 +1,17 @@
+{
+  "dataset": "PhiUSIIL Phishing URL (Website)",
+  "uci_id": 967,
+  "source_url": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+  "download_url": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+  "doi": "10.1016/j.cose.2023.103545",
+  "license": "CC BY 4.0",
+  "citation": "Prasad, A. & Chandra, S. (2024). PhiUSIIL Phishing URL (Website) [Dataset]. UCI Machine Learning Repository. https://doi.org/10.1016/j.cose.2023.103545",
+  "label_semantics": {
+    "1": "legitimate",
+    "0": "phishing"
+  },
+  "file": "PhiUSIIL_Phishing_URL_Dataset.csv",
+  "origin": "local_copy",
+  "size_bytes": 56854345,
+  "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6"
+}
