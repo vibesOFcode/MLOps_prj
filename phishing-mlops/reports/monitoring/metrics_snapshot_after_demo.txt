@@ -1,0 +1,14 @@
+phishing_model_info{feature_version="1.0.0",model_name="phishing-url-detector",run_id="ee657e980ed04f95a78f92df1cb972e0",version="1"} 1.0
+phishing_model_reloads_total{result="ok"} 3.0
+phishing_model_reloads_created{result="ok"} 1.795985372507106e+09
+phishing_drift_score_psi 1.8560022969330885
+phishing_drift_share_significant_features 0.5294117647058824
+phishing_online_recall 0.7621359223300971
+phishing_online_fpr 1.0
+phishing_online_precision 0.34811529933481156
+phishing_online_f1 0.47792998477929993
+phishing_online_labeled_samples 500.0
+phishing_reference_recall 0.7705502045124687
+phishing_reference_fpr 0.039733464955577495
+phishing_reference_precision 0.935522627152583
+phishing_reference_f1 0.8450602322468617

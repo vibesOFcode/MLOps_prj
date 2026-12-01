@@ -1,0 +1,79 @@
+# Seuils d'alerte et décision associée (annotation `action`). Les seuils de dérive et de performance reprennent
+# mlops/drift/retraining_policy.yaml. Durées courtes (`for`) pour la démonstration ; en production : 10-30 min.
+# Alertmanager (notification) est hors périmètre : les alertes sont visibles dans Prometheus (/alerts) et Grafana.
+groups:
+  - name: service
+    rules:
+      - alert: ApiDown
+        expr: up{job="phishing-api"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "API injoignable"
+          action: "Redémarrer le conteneur ; si le bundle est en cause, rollback (make rollback)."
+      - alert: ModelNotLoaded
+        expr: phishing_model_loaded == 0
+        for: 15s
+        labels: {severity: critical}
+        annotations:
+          summary: "Aucun modèle chargé (bundle absent ou empreinte invalide)"
+          action: "Réexporter le bundle du champion (make export-model) puis POST /admin/reload."
+      - alert: HighErrorRate
+        expr: sum(rate(phishing_api_requests_total{status=~"5.."}[1m])) / clamp_min(sum(rate(phishing_api_requests_total[1m])), 1e-9) > 0.01
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "> 1 % de réponses 5xx"
+          action: "Analyser les journaux ; rollback si l'erreur suit un déploiement."
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(phishing_api_request_latency_seconds_bucket{endpoint="/predict"}[1m]))) > 0.1
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Latence p95 de /predict > 100 ms (seuil du Quality Gate)"
+          action: "Vérifier la charge / n_jobs ; refuser la promotion d'un modèle plus lent (garde-fou latence x1,5)."
+      - alert: InvalidInputSpike
+        expr: sum(rate(phishing_api_invalid_input_total[1m])) / clamp_min(sum(rate(phishing_api_requests_total{endpoint=~"/predict.*"}[1m])), 1e-9) > 0.2
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "> 20 % d'entrées refusées par le contrat d'API"
+          action: "Client mal intégré ou attaque : contacter l'équipe appelante, vérifier le contrat (docs/API_CONTRACT.md)."
+
+  - name: model
+    rules:
+      - alert: PredictionDrift
+        expr: phishing_drift_score_psi >= 0.25 and phishing_drift_window_rows >= 200
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "PSI des scores >= 0,25 (dérive significative des prédictions)"
+          action: "Lancer make feedback-report ; réentraînement si les garde-fous le permettent."
+      - alert: FeatureDrift
+        expr: (phishing_drift_share_significant_features >= 0.20 or phishing_drift_top_features_significant >= 1) and phishing_drift_window_rows >= 200
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "Dérive des entrées (>= 20 % des caractéristiques, ou une caractéristique clé)"
+          action: "Identifier la population nouvelle (GET /monitoring/drift), l'étiqueter, préparer un challenger."
+      - alert: PhishingRateAnomaly
+        expr: sum(rate(phishing_model_predictions_total{label="phishing"}[2m])) / clamp_min(sum(rate(phishing_model_predictions_total[2m])), 1e-9) > 0.7
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "> 70 % des URL classées phishing (référence ~ 43 %)"
+          action: "Suspicion de faux positifs massifs : vérifier le feedback, rollback si nouvelle version."
+      - alert: OnlineRecallDrop
+        expr: (phishing_reference_recall - phishing_online_recall) >= 0.03 and phishing_online_labeled_samples >= 500
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "Rappel en ligne < référence - 3 pts (retraining_policy.yaml)"
+          action: "Réentraînement prioritaire (contourne les garde-fous) ; examiner les faux négatifs (runtime/review_queue.csv)."
+      - alert: OnlineFprSpike
+        expr: phishing_online_fpr >= 2 * phishing_reference_fpr and phishing_online_labeled_samples >= 500
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "FPR en ligne >= 2x la référence : des sites légitimes sont bloqués"
+          action: "Rollback si une version vient d'être promue ; sinon réentraînement avec les FP relus."

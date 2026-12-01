@@ -1,0 +1,60 @@
+{
+  "scenario": "stable",
+  "started_at": "2026-12-01T20:25:44.563+00:00",
+  "n": 600,
+  "n_feedback": 600,
+  "share_predicted_phishing": 0.35333333333333333,
+  "model_version": 1,
+  "drift": {
+    "status": "ok",
+    "window_rows": 500,
+    "score": {
+      "psi": 0.01787870320305466,
+      "status": "stable"
+    },
+    "summary": {
+      "n_significant": 0,
+      "n_moderate": 0,
+      "share_significant": 0.0,
+      "top_features_significant": []
+    },
+    "top_features": {
+      "entropy_url": {
+        "psi": 0.03149143075515979,
+        "status": "stable"
+      },
+      "longest_token_len": {
+        "psi": 0.030152211739788878,
+        "status": "stable"
+      },
+      "host_len": {
+        "psi": 0.02594103470986025,
+        "status": "stable"
+      },
+      "special_ratio": {
+        "psi": 0.018470387547471163,
+        "status": "stable"
+      },
+      "entropy_host": {
+        "psi": 0.016740818115439846,
+        "status": "stable"
+      }
+    },
+    "online_performance": {
+      "n_labeled": 500,
+      "recall": 0.7621359223300971,
+      "fpr": 0.047619047619047616,
+      "precision": 0.9181286549707602,
+      "f1": 0.8328912466843501,
+      "tp": 157,
+      "fp": 14,
+      "fn": 49,
+      "tn": 280
+    },
+    "retraining_decision": {
+      "retrain": false,
+      "triggers": [],
+      "blocked_by": []
+    }
+  }
+}
