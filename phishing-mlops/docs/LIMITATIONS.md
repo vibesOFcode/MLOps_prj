@@ -52,3 +52,12 @@ dès que le modèle s'améliore. Logistic Regression (rappel test 0,747) **ne pa
 ## 5. Sécurité
 - Les modèles sont des fichiers sérialisés (joblib / MLflow-skops) : ne charger que des artefacts issus de ce pipeline. Le type
   `sklearn.tree._tree.Tree` est explicitement autorisé à la journalisation MLflow (`skops_trusted_types`).
+
+## 6. Serving et exploitation (membre B)
+- **Trafic, feedback et incident de rollback simulés** : `scripts/simulate_traffic.py` rejoue le jeu de test, avec un retour sur 100 % des prédictions.
+  En production, le feedback est partiel, retardé et biaisé, car les analystes ne relisent que les URL alertées : le rappel en ligne serait alors surestimé.
+- **Fenêtre de dérive en mémoire** (500 requêtes) : elle est perdue au redémarrage et vidée à chaque `/admin/reload`. Une seule instance d'API est prévue (SQLite, pas de réplication).
+- **URL de plus de 2 048 caractères refusées** (422) : 2 URL du test sur 35 418, toutes deux des phishings. Un attaquant pourrait viser ce cas : le client doit traiter un 422 comme une URL suspecte.
+- **Pas d'Alertmanager** (notifications) ; jeton d'administration optionnel et partagé ; pas de TLS (à placer derrière un reverse proxy).
+- **Latence** : le seuil du gate (100 ms) est mesuré en `n_jobs=1` (configuration de l'API). Avec `n_jobs=-1`, le p95 atteignait 102 à 113 ms sur 8 cœurs
+  (`reports/lifecycle/gate_fail_latency/`).

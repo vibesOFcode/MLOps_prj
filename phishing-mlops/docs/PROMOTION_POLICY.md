@@ -21,7 +21,10 @@ Tags posés sur chaque version : `quality_gate`, `gate_warnings`, `data_sha256`,
 4. **Promotion** (`make promote`) : `champion` ← challenger, `previous` ← ancien champion. Décision archivée dans
    `reports/quality_gate/promotion_decision.{json,md}`.
 
-**Retour arrière** (membre B) : `client.set_registered_model_alias("phishing-url-detector", "champion", <version de previous>)`.
+**Retour arrière** (membre B, implémenté) : `make rollback` (`mlops/registry/rollback.py`) remet `champion` sur la version `previous` (qui doit avoir un gate PASS),
+pose l'alias `rolled_back` et le tag `rolled_back=<raison>` sur la version retirée, supprime `previous`, réexporte le bundle et recharge l'API à chaud.
+Dérogation tracée : `make manual-promote VERSION=n` (gate PASS obligatoire, tag `forced_promotion`). Challenger complet : `mlops/lifecycle/challenger.py`.
+Toutes les décisions sont journalisées dans `reports/lifecycle/decision_log.jsonl`.
 
 ## Dérive des données (`mlops/drift/`)
 Référence : jeu de validation (profil `reference_profile.json`). Comparaison avec des données courantes par **PSI** (10 quantiles) et test **KS**

@@ -1,60 +1,76 @@
-# Détection d'URL de phishing — Membre A : ML & Model Lifecycle
+# Détection d'URL de phishing : chaîne MLOps traçable
 
-Pipeline reproductible (DVC + MLflow) : dataset PhiUSIIL → nettoyage → split sans fuite → caractéristiques → Logistic Regression vs Random Forest →
-validation → **Quality Gate** → registre → champion/challenger → dérive et réentraînement.
+**Décision prédictive** : pour chaque URL vue par la passerelle web ou la messagerie, faut-il l'**alerter ou la bloquer comme phishing** ?
+**Bénéficiaire** : l'équipe SOC, qui reçoit une alerte priorisée par la probabilité, et le filtrage web. Les analystes renvoient la vraie étiquette (`/feedback`).
+**Modèle** : un Random Forest sur 34 caractéristiques lexicales de l'URL (aucun téléchargement de page), choisi contre une régression logistique.
+
+Pipeline : données UCI (DVC) → nettoyage → split sans fuite → caractéristiques → entraînement (MLflow) → validation → **Quality Gate** →
+**registre** → champion/challenger → **bundle de serving** → **API FastAPI (Docker)** → **Prometheus / Grafana** → **feedback** → décision de réentraînement / **rollback**.
+
+Rapport final : [`docs/RAPPORT_FINAL.md`](docs/RAPPORT_FINAL.md) · Dossier de preuves : [`docs/EVIDENCE.md`](docs/EVIDENCE.md) · Soutenance : [`docs/SOUTENANCE.md`](docs/SOUTENANCE.md)
 
 ## Démarrage
+
+Prérequis : Python 3.12 (ou `uv`), Docker et Docker Compose, `make`. Environ 1 Go de disque, 5 à 10 minutes en tout.
+
 ```bash
-make install
-PHISHING_LOCAL_CSV=/chemin/PhiUSIIL_Phishing_URL_Dataset.csv dvc repro   # ou sans variable : téléchargement depuis l'UCI
-make test            # 65 tests pytest
-make register        # enregistre le candidat si le gate = PASS (alias candidate)
-make promote         # champion/challenger puis alias champion
-make mlflow-ui
+cd phishing-mlops
+make install     # .venv Python 3.12 + dépendances
+make pipeline    # COMMANDE UNIQUE : DVC (téléchargement UCI -> ... -> gate --strict) + registre + promotion + export du bundle
+make up          # API :8000 (/docs) · Prometheus :9090 (/alerts) · Grafana :3000
+make demo        # démonstration complète : nominal, entrée invalide, stable, dégradé, gate FAIL, non-promotion, rollback
+make test        # 88 tests pytest
 ```
-Reproduction hors-ligne : seul le fichier CSV est nécessaire. Sans `git init` préalable, le tag `git_commit` vaut `unknown`.
+Hors ligne : `PHISHING_LOCAL_CSV=/chemin/PhiUSIIL_Phishing_URL_Dataset.csv make pipeline`. Sans Docker : `make serve`.
 
-## Résultats (jeu de test, classe positive = phishing, seuil 0,5)
-| Modèle | F1 | Rappel | Précision | FPR | ROC-AUC | PR-AUC |
-|---|---|---|---|---|---|---|
-| Logistic Regression | 0,825 | 0,747 | 0,921 | 0,048 | 0,903 | 0,916 |
-| **Random Forest (candidat)** | **0,845** | **0,771** | **0,936** | **0,040** | **0,908** | **0,922** |
+## Résultats (jeu de test figé, classe positive = phishing, seuil 0,5)
+| Modèle | F1 | Rappel | Précision | FPR | ROC-AUC | PR-AUC | Décision |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression | 0,825 | 0,747 | 0,921 | 0,048 | 0,903 | 0,916 | gate **FAIL** (rappel < 0,75) |
+| **Random Forest v1 (champion)** | **0,845** | **0,771** | **0,936** | **0,040** | **0,908** | **0,922** | gate **PASS**, promu |
+| Random Forest léger v2 (challenger) | 0,846 | 0,768 | 0,941 | 0,036 | 0,911 | 0,924 | gate PASS, **REJECT** (ΔF1 +0,0006 < +0,005) |
 
-Candidat choisi sur la **validation** (PR-AUC), test utilisé une seule fois. **Quality Gate : PASS** (27 contrôles bloquants OK, **1 avertissement** : sensibilité au chemin des URL, voir ci-dessous). Détail : `reports/quality_gate/validation_report.md`.
+Le candidat est choisi sur la validation ; le test sert une seule fois par décision. Une ré-exécution complète (`make pipeline`) redonne exactement les mêmes métriques
+(même SHA-256 des données, graine 42) : voir [`docs/EVIDENCE.md`](docs/EVIDENCE.md) §2.
 
-> ⚠️ **À lire avant d'utiliser ces chiffres** : dans PhiUSIIL, 100 % des URL légitimes sont en `https://www.` et sont des pages d'accueil (aucun chemin).
-> Avec ces indices, le F1 monte à 0,9975 (faux espoir). Ils sont retirés ici, d'où 0,845 ; mais le modèle exploite encore « chemin ⇒ phishing »
-> (94 % des URL légitimes basculent en phishing si on ajoute `/index.html`). Voir `docs/LIMITATIONS.md` et `reports/model_evaluation/ablation_shortcuts.md`.
+> ⚠️ **Limite principale** : dans PhiUSIIL, 100 % des URL légitimes sont des pages d'accueil en `https://www.`. Le modèle a appris « chemin ⇒ phishing »
+> (94 % des URL légitimes basculent en phishing si on leur ajoute `/index.html`). Le scénario de monitoring **dégradé** reproduit ce risque en production :
+> la dérive est détectée et le FPR en ligne atteint 1,0. Voir [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
-## Arborescence (livrables)
+## Arborescence
 ```
-src/{data,features,training,evaluation,validation}/   mlops/{quality_gate,registry,drift}/
-dvc.yaml  dvc.lock  params.yaml                       reports/{data_quality,model_evaluation,quality_gate,drift}/
-tests/ (65 tests)  docs/ (DATA_CARD, LIMITATIONS, PROMOTION_POLICY)  Makefile
+phishing-mlops/
+├── params.yaml  dvc.yaml  dvc.lock      paramètres et pipeline DVC (empreintes de chaque étape)
+├── src/                                  [A] code ML : data/ features/ training/ evaluation/ validation/
+├── mlops/
+│   ├── quality_gate/                     [A] seuils (thresholds.yaml) + gate.py (PASS/FAIL)
+│   ├── registry/                         [A] register.py, promote.py (champion/challenger) · [B] rollback.py, manual_promote.py
+│   ├── drift/                            [A] PSI/KS + retraining_policy.yaml
+│   ├── lifecycle/                        [B] challenger.py (nouveau modèle -> gate -> registre -> décision), decision_log.py
+│   └── feedback/                         [B] analyze.py : feedback -> performance réelle -> décision + file de revue
+├── serving/                              [B] app.py (FastAPI), bundle.py (export du registre), monitoring.py (Prometheus), store.py (SQLite)
+├── monitoring/                           [B] prometheus.yml, alert_rules.yml, dashboard Grafana provisionné
+├── scripts/                              [B] simulate_traffic.py (scénarios), demo.sh (soutenance), check_evidence.py
+├── tests/                                [A] 65 tests ML/gate/promotion/dérive · [B] 23 tests API/rollback/feedback
+├── reports/                              preuves versionnées : data_quality/ model_evaluation/ quality_gate/ drift/ lifecycle/ monitoring/
+├── docs/                                 DATA_CARD, LIMITATIONS, PROMOTION_POLICY, API_CONTRACT, OBSERVABILITY, RAPPORT_FINAL, EVIDENCE, SOUTENANCE
+├── Dockerfile  docker-compose.yml  requirements-serving.txt   packaging (versions figées)
+└── ../.github/workflows/ci.yml           CI : tests, gate --strict, build Docker + smoke test, pipeline complet (hebdomadaire / manuel)
 ```
+Non versionnés (`.gitignore`) : `data/` (suivi par DVC), `models/`, `mlflow.db`, `mlartifacts/`, `serving_model/` (bundle exporté), `runtime/` (journal SQLite).
 
-## Correspondance avec la répartition des tâches
-| Tâche | Où |
+## Commandes utiles (`make help`)
+| Étape | Commande |
 |---|---|
-| Télécharger / provenance / licence | `src/data/download.py`, `docs/DATA_CARD.md`, `reports/data_quality/provenance.json` |
-| Pipeline DVC | `dvc.yaml`, `dvc.lock`, `params.yaml` |
-| Nettoyage, split | `src/data/clean.py`, `src/data/split.py` |
-| Caractéristiques | `src/features/` |
-| LR, RF, comparaison, MLflow | `src/training/`, `src/evaluation/`, `reports/model_evaluation/` |
-| Tests pytest (features, données, gate, promotion, dérive) | `tests/` |
-| Seuils, règles PASS/FAIL, rapport | `mlops/quality_gate/` (`thresholds.yaml`, `gate.py`), `reports/quality_gate/validation_report.md` |
-| Enregistrer le candidat | `mlops/registry/register.py` |
-| Champion/challenger, politique de promotion | `mlops/registry/promote.py`, `promotion_policy.yaml`, `docs/PROMOTION_POLICY.md` |
-| Dérive, critères de réentraînement | `mlops/drift/` (`drift.py`, `retraining_policy.yaml`) |
-| Limites | `docs/LIMITATIONS.md` |
+| Rejouer le gate (CI) | `make gate-strict` |
+| Challenger refusé par le gate | `make challenger-fail` |
+| Challenger non promu | `make challenger-reject` |
+| Analyse du feedback | `make feedback-report` |
+| Dérogation puis rollback | `make manual-promote VERSION=2` puis `make rollback` |
+| Interface MLflow | `make mlflow-ui` |
 
-## Contrat d'interface avec le membre B (serving / CI / monitoring)
-- **Modèle** : `models:/phishing-url-detector@champion` (MLflow Registry, backend SQLite `mlflow.db`, ou `MLFLOW_TRACKING_URI`). Pipeline sklearn ;
-  `predict_proba(X)[:, 1]` = **probabilité de phishing** ; seuil de décision 0,5.
-- **Entrée** : `from src.features.url_features import extract_features_df` ; `X = extract_features_df([url])` (34 colonnes dans l'ordre de `FEATURE_NAMES`, version `FEATURE_VERSION`).
-  Ne pas réimplémenter l'extraction côté API. Schéma ou version modifiés ⇒ le gate échoue.
-- **`/model-info`** : `version` = version du registre ; `run_id` = tag `source_run_id` ; hash des données = tag `data_sha256` ;
-  quality gate = tag `quality_gate` (+ `gate_warnings`) ou `reports/quality_gate/quality_gate.json`.
-- **CI** : `python -m mlops.quality_gate.gate --strict` (code retour 1 si FAIL) ; `pytest` ; `dvc repro`.
-- **Monitoring** : profil de référence `mlops/drift/reference_profile.json` ; fonctions `compute_drift` et `evaluate_retraining` dans `mlops/drift/drift.py`.
-- **Retour arrière** : alias `previous` (voir `docs/PROMOTION_POLICY.md`).
+## Répartition (groupe de 2)
+| Membre | Périmètre |
+|---|---|
+| **A** | cadrage des données, pipeline DVC, caractéristiques, entraînement et comparaison, Quality Gate, registre, champion/challenger, dérive hors ligne, limites |
+| **B** | API et contrat, bundle et packaging Docker, CI, observabilité (Prometheus/Grafana, alertes), feedback, challenger, rollback, démonstration, rapport final et dossier de preuves |

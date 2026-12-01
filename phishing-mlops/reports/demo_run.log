@@ -1,0 +1,93 @@
+
+[1;36m━━ 1. Modèle servi : traçabilité registre -> API[0m
+{
+ "model_name": "phishing-url-detector",
+ "version": 1,
+ "run_id": "ee657e980ed04f95a78f92df1cb972e0",
+ "quality_gate": "PASS",
+ "gate_warnings": "model.legit_path_flip",
+ "data_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+ "feature_version": "1.0.0",
+ "reference_metrics": {
+  "f1": 0.8450602322468617,
+  "recall": 0.7705502045124687,
+  "precision": 0.935522627152583,
+  "fpr": 0.039733464955577495,
+  "roc_auc": 0.9075937294001051,
+  "pr_auc": 0.9222049385422799
+ }
+}
+
+[1;36m━━ 2. Cas nominal : prédiction + feedback[0m
+{"prediction_id":"a4c242f2d40b4e978e68ec097190736a","url":"http://secure-login.paypa1-account.com/verify/signin.php?id=88231","is_phishing":true,"phishing_probability":1.0,"decision_threshold":0.5,"model_version":1,"feature_version":"1.0.0"}
+{"prediction_id":"aed46e8f730d4090994f8c28caa3e514","url":"https://www.wikipedia.org","is_phishing":false,"phishing_probability":0.18797476989847947,"decision_threshold":0.5,"model_version":1,"feature_version":"1.0.0"}
+{
+ "accepted": true,
+ "correct": true
+}
+
+[1;36m━━ 3. Échec contrôlé n°1 : données invalides -> 422 (contrat d'API), compteur Prometheus[0m
+{"detail":[{"loc":["body","url"],"msg":"Value error, schéma non supporté (seuls http et https sont acceptés)"}]}
+{"detail":[{"loc":["body","url"],"msg":"Value error, espaces ou caractères de contrôle interdits"}]}
+phishing_api_invalid_input_total 2.0
+
+[1;36m━━ 4. Scénario STABLE : 600 URL du test + feedback[0m
+{"scenario": "stable", "started_at": "2026-11-29T20:49:50.499+00:00", "n": 600, "n_feedback": 600, "share_predicted_phishing": 0.35333333333333333, "model_version": 1}
+PSI scores=0.018 (stable) · features significatives=0 · rappel en ligne=0.762 · FPR en ligne=0.048
+décision : {'retrain': False, 'triggers': [], 'blocked_by': []}
+retours étiquetés=600 · réentraînement=False · actions=['aucune action : système nominal']
+
+[1;36m━━ 5. Scénario DÉGRADÉ : pages légitimes profondes (artefact connu du dataset) -> dérive + FPR[0m
+{"scenario": "degraded", "started_at": "2026-11-29T20:50:06.071+00:00", "n": 600, "n_feedback": 600, "share_predicted_phishing": 0.9033333333333333, "model_version": 1}
+PSI scores=1.856 (significant) · features significatives=18 · rappel en ligne=0.762 · FPR en ligne=1.000
+décision : {'retrain': True, 'triggers': ['feature_drift : 53% des caractéristiques en dérive significative', 'feature_drift : caractéristiques clés en dérive (path_len, n_slashes, n_special, url_len)', 'prediction_drift : PSI des scores = 1.856', 'performance : FPR 1.000 (réf. 0.040)'], 'blocked_by': []}
+retours étiquetés=600 · réentraînement=True · actions=["FPR en ligne >= 2x la référence : relever le seuil OU rollback si une nouvelle version vient d'être déployée", 'réentraîner (challenger) avec les URL relues, puis Quality Gate + champion/challenger']
+Alertes Prometheus actives (attendre ~30 s si vide) :
+ - PredictionDrift pending
+ - FeatureDrift pending
+ - OnlineFprSpike pending
+
+[1;36m━━ 6. Échec contrôlé n°2 : challenger LR -> Quality Gate FAIL -> non enregistré[0m
+# Rapport de validation — Quality Gate : **FAIL**
+| ❌ | `perf.recall` | blocking | 0.7471 | >= 0.75 | Rappel phishing : part des phishings détectés |
+# lr_baseline : **REJECT** (non enregistré)
+
+- Quality Gate FAIL (perf.recall) : non enregistré
+
+[1;36m━━ 7. Non-promotion : challenger RF léger -> gate PASS mais gain insuffisant -> REJECT[0m
+# rf_light (v2) vs champion v1 : **REJECT**
+
+Appliquée : False · forcée : False
+
+Raisons : gain insuffisant (F1 et PR-AUC sous les minima requis)
+
+| Métrique | Champion | Challenger | Δ |
+|---|---|---|---|
+| f1 | 0.8451 | 0.8457 | +0.0006 |
+| pr_auc | 0.9222 | 0.9240 | +0.0018 |
+| recall | 0.7706 | 0.7678 | -0.0028 |
+| precision | 0.9355 | 0.9412 | +0.0057 |
+| fpr | 0.0397 | 0.0359 | -0.0038 |
+
+IC95 % bootstrap de ΔF1 : [-0.0007, +0.0021]
+
+[1;36m━━ 8. Réversibilité : dérogation (v2 promue à la main) puis ROLLBACK vers v1[0m
+FORCED_PROMOTE — champion v2 (previous = v1)
+Bundle exporté : phishing-url-detector v2 (@champion) -> /home/kali/MLOps_prj/phishing-mlops/serving_model
+{"reloaded":true,"previous_version":1,"version":2,"alias":"champion"}
+{
+ "version servie": 2
+}
+ROLLBACK — champion v2 -> v1 · appliqué : True
+Bundle exporté : phishing-url-detector v1 (@champion) -> /home/kali/MLOps_prj/phishing-mlops/serving_model
+{"reloaded":true,"previous_version":2,"version":1,"alias":"champion"}
+{
+ "version servie": 1
+}
+
+[1;36m━━ 9. Journal de décisions (5 dernières)[0m
+ - 2026-11-29T20:35:04+00:00 promotion REJECT | gain insuffisant (F1 et PR-AUC sous les minima requis)
+ - 2026-11-29T20:50:05+00:00 retraining NO_RETRAIN | aucun déclencheur
+ - 2026-11-29T20:50:21+00:00 retraining RETRAIN | feature_drift : 56% des caractéristiques en dérive significative; feature_drift : caractéristiques clés en dér
+ - 2026-11-29T20:50:45+00:00 promotion FORCED_PROMOTE | dérogation : FPR plus faible demandé par le métier (exercice de réversibilité)
+ - 2026-11-29T20:50:59+00:00 rollback ROLLBACK | champion v2 -> v1; incident : dégradation constatée après promotion
