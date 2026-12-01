@@ -6,8 +6,7 @@
 name: ci
 
 on:
-  push:
-    branches: [main]
+  push:              # toutes les branches (dont les branches de travail de chaque membre)
   pull_request:
   workflow_dispatch:
   schedule:
