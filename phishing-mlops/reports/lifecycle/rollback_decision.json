@@ -1,0 +1,11 @@
+{
+  "decision": "ROLLBACK",
+  "reasons": [
+    "champion v2 -> v1"
+  ],
+  "from_version": 2,
+  "to_version": 1,
+  "model_name": "phishing-url-detector",
+  "operator_reason": "incident : dégradation constatée après promotion",
+  "applied": true
+}

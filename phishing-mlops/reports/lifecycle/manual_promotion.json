@@ -1,0 +1,7 @@
+{
+  "decision": "FORCED_PROMOTE",
+  "model_name": "phishing-url-detector",
+  "version": 2,
+  "previous_champion": 1,
+  "reason": "dérogation : FPR plus faible demandé par le métier (exercice de réversibilité)"
+}

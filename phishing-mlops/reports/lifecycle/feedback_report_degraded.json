@@ -1,0 +1,53 @@
+{
+  "n_predictions": 600,
+  "n_labeled": 600,
+  "online_performance": {
+    "n_labeled": 600,
+    "recall": 0.7707509881422925,
+    "fpr": 1.0,
+    "precision": 0.35977859778597787,
+    "f1": 0.490566037735849,
+    "ref_recall": 0.7705502045124687,
+    "ref_fpr": 0.039733464955577495,
+    "tp": 195,
+    "fp": 347,
+    "fn": 58,
+    "tn": 0
+  },
+  "drift_summary": {
+    "score": {
+      "psi": 1.9019698461559398,
+      "status": "significant"
+    },
+    "n_significant": 19,
+    "n_moderate": 0,
+    "share_significant": 0.5588235294117647,
+    "top_features_significant": [
+      "path_len",
+      "n_slashes",
+      "n_special",
+      "url_len"
+    ]
+  },
+  "retraining_decision": {
+    "retrain": true,
+    "triggers": [
+      "feature_drift : 56% des caractéristiques en dérive significative",
+      "feature_drift : caractéristiques clés en dérive (path_len, n_slashes, n_special, url_len)",
+      "prediction_drift : PSI des scores = 1.902",
+      "performance : FPR 1.000 (réf. 0.040)"
+    ],
+    "blocked_by": []
+  },
+  "actions": [
+    "FPR en ligne >= 2x la référence : relever le seuil OU rollback si une nouvelle version vient d'être déployée",
+    "réentraîner (challenger) avec les URL relues, puis Quality Gate + champion/challenger"
+  ],
+  "model_version": 1,
+  "since": "2026-11-29T20:50:06.071+00:00",
+  "db": "/home/kali/MLOps_prj/phishing-mlops/runtime/feedback.db",
+  "review_queue": {
+    "path": "runtime/review_queue.csv",
+    "n": 405
+  }
+}

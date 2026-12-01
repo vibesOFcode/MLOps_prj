@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from mlops.lifecycle.decision_log import log_decision
 from src.common import FEATURES_DIR, REPORTS_DIR, ROOT, TARGET, configure_mlflow, read_json, write_json
 from src.evaluation.metrics import compute_metrics
 from src.features.url_features import FEATURE_NAMES
@@ -143,6 +144,8 @@ def main() -> None:
     if "delta_f1_ci95" in res:
         lines.append(f"\nIC95 % bootstrap de ΔF1 : [{res['delta_f1_ci95'][0]:+.4f}, {res['delta_f1_ci95'][1]:+.4f}]")
     (OUT / "promotion_decision.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    log_decision("promotion", res["decision"], res["reasons"], challenger_version=int(chall_v),
+                 champion_version=res["champion_version"], applied=res["applied"], source="make promote")
     print(res["decision"], "—", "; ".join(res["reasons"]))
 
 

@@ -1,0 +1,42 @@
+{
+  "n_predictions": 600,
+  "n_labeled": 600,
+  "online_performance": {
+    "n_labeled": 600,
+    "recall": 0.7707509881422925,
+    "fpr": 0.04899135446685879,
+    "precision": 0.9198113207547169,
+    "f1": 0.8387096774193549,
+    "ref_recall": 0.7705502045124687,
+    "ref_fpr": 0.039733464955577495,
+    "tp": 195,
+    "fp": 17,
+    "fn": 58,
+    "tn": 330
+  },
+  "drift_summary": {
+    "score": {
+      "psi": 0.01337924659646026,
+      "status": "stable"
+    },
+    "n_significant": 0,
+    "n_moderate": 0,
+    "share_significant": 0.0,
+    "top_features_significant": []
+  },
+  "retraining_decision": {
+    "retrain": false,
+    "triggers": [],
+    "blocked_by": []
+  },
+  "actions": [
+    "aucune action : système nominal"
+  ],
+  "model_version": 1,
+  "since": "2026-11-29T20:49:50.499+00:00",
+  "db": "/home/kali/MLOps_prj/phishing-mlops/runtime/feedback.db",
+  "review_queue": {
+    "path": "runtime/review_queue.csv",
+    "n": 75
+  }
+}

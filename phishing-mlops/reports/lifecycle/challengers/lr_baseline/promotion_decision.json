@@ -1,0 +1,25 @@
+{
+  "decision": "REJECT",
+  "reasons": [
+    "Quality Gate FAIL (perf.recall) : non enregistré"
+  ],
+  "registered": false,
+  "challenger": "lr_baseline",
+  "run_id": "3cac0d23b9dc481a85536c3812580ce4",
+  "test_metrics": {
+    "n": 35418,
+    "accuracy": 0.8642215822463154,
+    "precision": 0.920656857166084,
+    "recall": 0.7471302282623037,
+    "f1": 0.8248661640992024,
+    "fpr": 0.048173741362290225,
+    "fnr": 0.25286977173769626,
+    "roc_auc": 0.9026680629061935,
+    "pr_auc": 0.915994220131593,
+    "brier": 0.10305891640545736,
+    "tp": 11325,
+    "tn": 19284,
+    "fp": 976,
+    "fn": 3833
+  }
+}

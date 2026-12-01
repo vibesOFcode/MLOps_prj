@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from mlflow import MlflowClient
 
+from mlops.lifecycle.decision_log import log_decision
 from src.common import MODELS_DIR, REPORTS_DIR, configure_mlflow, load_params, read_json, write_json
 
 OUT = REPORTS_DIR / "quality_gate" / "registration.json"
@@ -21,6 +22,7 @@ def main() -> None:
     if gate["status"] != "PASS":
         write_json({"registered": False, "reason": f"Quality Gate = {gate['status']}",
                     "blocking_failed": [c["id"] for c in gate["checks"] if c["severity"] == "blocking" and not c["passed"]]}, OUT)
+        log_decision("registration", "REFUSED", [f"Quality Gate = {gate['status']}"], source="make register")
         print("Quality Gate FAIL : modèle non enregistré.")
         return
 
@@ -52,6 +54,7 @@ def main() -> None:
 
     write_json({"registered": True, "model_name": name, "version": int(mv.version), "alias": "candidate",
                 "run_id": run_id, "tags": tags}, OUT)
+    log_decision("registration", "REGISTERED", ["Quality Gate PASS"], version=int(mv.version), run_id=run_id, source="make register")
     print(f"Enregistré : {name} v{mv.version} (alias candidate)")
 
 
