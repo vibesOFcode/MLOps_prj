@@ -1,0 +1,38 @@
+# docker compose up -d --build   ->  API :8000 · Prometheus :9090 · Grafana :3000 (admin / admin)
+# Prérequis : un bundle dans ./serving_model (make export-model), voir README.
+services:
+  api:
+    build: .
+    image: phishing-url-api:1.0.0
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # écrit dans ./runtime (volume) avec l'utilisateur de l'hôte
+    ports: ["8000:8000"]
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      DRIFT_WINDOW: "500"
+      DRIFT_MIN_ROWS: "200"
+      DRIFT_EVERY: "50"
+    volumes:
+      - ./serving_model:/app/serving_model:ro
+      - ./runtime:/app/runtime
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.enable-lifecycle"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    ports: ["3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+    restart: unless-stopped
