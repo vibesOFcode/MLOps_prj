@@ -1,10 +1,10 @@
 {
   "status": "PASS",
   "thresholds_version": 1,
-  "generated_at": "2026-11-13T21:24:12+00:00",
-  "git_commit": null,
+  "generated_at": "2026-12-01T19:13:01+00:00",
+  "git_commit": "ab147d2",
   "candidate": "random_forest",
-  "candidate_run_id": "73a8f91115814782841596e2d8476f05",
+  "candidate_run_id": "ee657e980ed04f95a78f92df1cb972e0",
   "data_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
   "feature_version": "1.0.0",
   "n_checks": 29,
@@ -161,7 +161,7 @@
       "threshold": 1e-09,
       "severity": "blocking",
       "description": "Ré-extraction depuis l'URL == matrice stockée (cohérence serving)",
-      "value": 8.881784197001252e-16,
+      "value": 0.0,
       "passed": true,
       "note": null
     },
@@ -304,7 +304,7 @@
       "threshold": 100,
       "severity": "blocking",
       "description": "Latence p95 unitaire (extraction + prédiction), ms",
-      "value": 11.099655649996976,
+      "value": 25.624769000023658,
       "passed": true,
       "note": null
     },

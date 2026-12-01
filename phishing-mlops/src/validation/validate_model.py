@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import joblib
 import numpy as np
@@ -10,15 +11,17 @@ import pandas as pd
 from src.common import MODELS_DIR, PROCESSED_DIR
 from src.features.url_features import extract_features_df
 from src.features.url_parsing import normalize_url
+from src.training.models import configure_for_serving
 
 
 def _predict(model, urls) -> np.ndarray:
     return model.predict_proba(extract_features_df(list(urls)))[:, 1]
 
 
-def model_measurements(seed: int = 0, threshold: float = 0.5) -> dict:
-    path = MODELS_DIR / "candidate.joblib"
-    model = joblib.load(path)
+def model_measurements(seed: int = 0, threshold: float = 0.5, path: Path | None = None) -> dict:
+    """Mesures de robustesse du modèle `path` (défaut : models/candidate.joblib, celui du pipeline DVC)."""
+    path = path or MODELS_DIR / "candidate.joblib"
+    model = configure_for_serving(joblib.load(path))  # même configuration que l'API (serving/bundle.py)
     test = pd.read_csv(PROCESSED_DIR / "test.csv").sample(500, random_state=seed)
     urls = test["URL"].tolist()
 

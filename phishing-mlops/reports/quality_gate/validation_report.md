@@ -1,6 +1,6 @@
 # Rapport de validation — Quality Gate : **PASS**
 
-Candidat : `random_forest` (run MLflow `73a8f91115814782841596e2d8476f05`) · features v1.0.0 · seuils v1 · 2026-11-13T21:24:12+00:00
+Candidat : `random_forest` (run MLflow `ee657e980ed04f95a78f92df1cb972e0`) · features v1.0.0 · seuils v1 · 2026-12-01T19:13:01+00:00
 
 **29 contrôles** — 0 bloquant(s) en échec, 1 avertissement(s).
 
@@ -25,7 +25,7 @@ Candidat : `random_forest` (run MLflow `73a8f91115814782841596e2d8476f05`) · fe
 | ✅ | `features.no_inf` | blocking | 0 | == 0 | Aucune valeur infinie |
 | ✅ | `features.non_negative` | blocking | 0 | == 0 | Valeurs >= 0 (hypothèse du log1p) |
 | ✅ | `features.no_constant` | warning | 0 | == 0 | Aucune caractéristique constante |
-| ✅ | `features.train_serve` | blocking | 8.882e-16 | <= 1e-09 | Ré-extraction depuis l'URL == matrice stockée (cohérence serving) |
+| ✅ | `features.train_serve` | blocking | 0 | <= 1e-09 | Ré-extraction depuis l'URL == matrice stockée (cohérence serving) |
 | ✅ | `perf.roc_auc` | blocking | 0.9076 | >= 0.9 | ROC-AUC |
 | ✅ | `perf.pr_auc` | blocking | 0.9222 | >= 0.9 | PR-AUC (phishing) |
 | ✅ | `perf.recall` | blocking | 0.7706 | >= 0.75 | Rappel phishing : part des phishings détectés |
@@ -38,6 +38,6 @@ Candidat : `random_forest` (run MLflow `73a8f91115814782841596e2d8476f05`) · fe
 | ✅ | `model.proba_range` | blocking | 1 | == 1 | Probabilités dans [0, 1] |
 | ✅ | `model.deterministic` | blocking | 1 | == 1 | Prédictions déterministes |
 | ✅ | `model.scheme_invariance` | blocking | 1 | >= 0.99 | Prédiction invariante au schéma http/https et à www. |
-| ✅ | `model.latency` | blocking | 11.1 | <= 100 | Latence p95 unitaire (extraction + prédiction), ms |
+| ✅ | `model.latency` | blocking | 25.62 | <= 100 | Latence p95 unitaire (extraction + prédiction), ms |
 | ✅ | `model.size` | blocking | 78.02 | <= 200 | Taille du modèle sérialisé, Mo |
 | ⚠️ | `model.legit_path_flip` | warning | 0.9448 | <= 0.2 | Part d'URL légitimes basculant en phishing quand on ajoute /index.html (artefact du dataset : voir docs/LIMITATIONS.md) |

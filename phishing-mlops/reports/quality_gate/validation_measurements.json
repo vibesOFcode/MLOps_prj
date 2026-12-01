@@ -1,6 +1,6 @@
 {
   "candidate": "random_forest",
-  "candidate_run_id": "73a8f91115814782841596e2d8476f05",
+  "candidate_run_id": "ee657e980ed04f95a78f92df1cb972e0",
   "data": {
     "n_rows_clean": 235370,
     "raw_rows_match_expected": 1,
@@ -20,7 +20,7 @@
     "inf_count": 0,
     "negative_count": 0,
     "constant_features": 0,
-    "recompute_max_abs_diff": 8.881784197001252e-16
+    "recompute_max_abs_diff": 0.0
   },
   "metrics": {
     "train": {
@@ -81,8 +81,8 @@
     "deterministic": 1,
     "scheme_www_invariance": 1.0,
     "legit_path_flip_rate": 0.9448051948051948,
-    "latency_p50_ms": 7.264399500058971,
-    "latency_p95_ms": 11.099655649996976,
+    "latency_p50_ms": 13.078745999337116,
+    "latency_p95_ms": 25.624769000023658,
     "size_mb": 78.023538,
     "n_legit_probed": 308
   },

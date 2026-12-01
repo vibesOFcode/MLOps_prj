@@ -120,7 +120,7 @@
         "psi": 0.0013305103259889297,
         "status": "stable",
         "ks_stat": 0.008445960297999766,
-        "ks_pvalue": 0.15950754466820205
+        "ks_pvalue": 0.15950754466820183
       },
       "uppercase_ratio": {
         "psi": 7.97183064412688e-10,
@@ -224,5 +224,5 @@
     "blocked_by": []
   },
   "policy_version": 1,
-  "current_data": "/home/claude/phishing-mlops/data/features/test.csv"
+  "current_data": "/home/kali/MLOps_prj/phishing-mlops/data/features/test.csv"
 }
