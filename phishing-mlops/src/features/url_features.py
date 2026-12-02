@@ -1,6 +1,6 @@
 """Extraction de caractéristiques lexicales à partir de l'URL seule.
 
-Contrat avec le serving (Membre B) : `extract_features(url)` renvoie exactement les
+Contrat avec le serving (API) : `extract_features(url)` renvoie exactement les
 colonnes de `FEATURE_NAMES`, dans cet ordre. Toute modification de la liste, de l'ordre
 ou du calcul doit incrémenter `FEATURE_VERSION` (le Quality Gate vérifie la cohérence).
 

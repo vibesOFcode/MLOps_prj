@@ -1,6 +1,6 @@
 """Enregistre le modèle candidat dans le MLflow Model Registry (uniquement si Quality Gate = PASS).
 
-Contrat pour le serving (membre B) — tags posés sur la version enregistrée :
+Contrat pour le serving (API) — tags posés sur la version enregistrée :
   quality_gate, gate_warnings, data_sha256, feature_version, git_commit, candidate_type, source_run_id
 """
 from __future__ import annotations

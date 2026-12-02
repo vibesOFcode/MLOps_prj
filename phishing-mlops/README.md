@@ -41,17 +41,17 @@ Le candidat est choisi sur la validation ; le test sert une seule fois par déci
 ```
 phishing-mlops/
 ├── params.yaml  dvc.yaml  dvc.lock      paramètres et pipeline DVC (empreintes de chaque étape)
-├── src/                                  [A] code ML : data/ features/ training/ evaluation/ validation/
+├── src/                                  code ML : data/ features/ training/ evaluation/ validation/
 ├── mlops/
-│   ├── quality_gate/                     [A] seuils (thresholds.yaml) + gate.py (PASS/FAIL)
-│   ├── registry/                         [A] register.py, promote.py (champion/challenger) · [B] rollback.py, manual_promote.py
-│   ├── drift/                            [A] PSI/KS + retraining_policy.yaml
-│   ├── lifecycle/                        [B] challenger.py (nouveau modèle -> gate -> registre -> décision), decision_log.py
-│   └── feedback/                         [B] analyze.py : feedback -> performance réelle -> décision + file de revue
-├── serving/                              [B] app.py (FastAPI), bundle.py (export du registre), monitoring.py (Prometheus), store.py (SQLite)
-├── monitoring/                           [B] prometheus.yml, alert_rules.yml, dashboard Grafana provisionné
-├── scripts/                              [B] simulate_traffic.py (scénarios), demo.sh (soutenance), check_evidence.py
-├── tests/                                [A] 65 tests ML/gate/promotion/dérive · [B] 23 tests API/rollback/feedback
+│   ├── quality_gate/                     seuils (thresholds.yaml) + gate.py (PASS/FAIL)
+│   ├── registry/                         register.py, promote.py (champion/challenger) · rollback.py, manual_promote.py
+│   ├── drift/                            PSI/KS + retraining_policy.yaml
+│   ├── lifecycle/                        challenger.py (nouveau modèle -> gate -> registre -> décision), decision_log.py
+│   └── feedback/                         analyze.py : feedback -> performance réelle -> décision + file de revue
+├── serving/                              app.py (FastAPI), bundle.py (export du registre), monitoring.py (Prometheus), store.py (SQLite)
+├── monitoring/                           prometheus.yml, alert_rules.yml, dashboard Grafana provisionné
+├── scripts/                              simulate_traffic.py (scénarios), demo.sh (soutenance), check_evidence.py
+├── tests/                                88 tests : ML, gate, promotion, dérive, API, rollback, feedback
 ├── reports/                              preuves versionnées : data_quality/ model_evaluation/ quality_gate/ drift/ lifecycle/ monitoring/
 ├── docs/                                 DATA_CARD, LIMITATIONS, PROMOTION_POLICY, API_CONTRACT, OBSERVABILITY, RAPPORT_FINAL, EVIDENCE, SOUTENANCE
 ├── Dockerfile  docker-compose.yml  requirements-serving.txt   packaging (versions figées)
@@ -68,9 +68,3 @@ Non versionnés (`.gitignore`) : `data/` (suivi par DVC), `models/`, `mlflow.db`
 | Analyse du feedback | `make feedback-report` |
 | Dérogation puis rollback | `make manual-promote VERSION=2` puis `make rollback` |
 | Interface MLflow | `make mlflow-ui` |
-
-## Répartition (groupe de 2)
-| Membre | Périmètre |
-|---|---|
-| **A** | cadrage des données, pipeline DVC, caractéristiques, entraînement et comparaison, Quality Gate, registre, champion/challenger, dérive hors ligne, limites |
-| **B** | API et contrat, bundle et packaging Docker, CI, observabilité (Prometheus/Grafana, alertes), feedback, challenger, rollback, démonstration, rapport final et dossier de preuves |

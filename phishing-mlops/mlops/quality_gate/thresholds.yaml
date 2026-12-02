@@ -1,7 +1,7 @@
 # Seuils d'acceptation du Quality Gate — version 1 (baseline lexicale).
 # severity: blocking -> un échec donne FAIL (le modèle n'est pas enregistré)
 #           warning  -> n'empêche pas le PASS mais figure dans le rapport et les tags du registre
-# NB : les seuils de performance sont un plancher « baseline v1 » proposé par le membre A.
+# NB : les seuils de performance sont un plancher « baseline v1 » fixé après le premier entraînement.
 #      À valider avec l'équipe / l'encadrant et à relever à chaque amélioration du modèle.
 version: 1
 checks:

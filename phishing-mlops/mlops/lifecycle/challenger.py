@@ -53,7 +53,7 @@ def _cast(v: str):
 
 
 def model_measurements_for(model) -> dict:
-    """Réutilise les mesures de robustesse du membre A (latence, invariance, sensibilité au chemin) sur ce modèle."""
+    """Réutilise les mesures de robustesse du pipeline de validation (latence, invariance, sensibilité au chemin) sur ce modèle."""
     from src.validation.validate_model import model_measurements
 
     with tempfile.TemporaryDirectory() as d:

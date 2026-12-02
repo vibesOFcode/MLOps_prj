@@ -1,6 +1,6 @@
 {
   "scenario": "degraded",
-  "started_at": "2026-12-01T20:20:58.291+00:00",
+  "started_at": "2026-12-02T12:50:13.050+00:00",
   "n": 600,
   "n_feedback": 600,
   "share_predicted_phishing": 0.9033333333333333,

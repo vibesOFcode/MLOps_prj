@@ -1,6 +1,6 @@
 # Politique de promotion champion / challenger — version 1
 # Le challenger est le modèle portant l'alias `candidate` dans le MLflow Model Registry.
-# Le champion est le modèle portant l'alias `champion` (celui servi par l'API du membre B).
+# Le champion est le modèle portant l'alias `champion` (celui servi par l'API).
 version: 1
 model_name: phishing-url-detector
 

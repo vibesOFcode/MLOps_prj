@@ -45,7 +45,7 @@ Toutes les URL légitimes sont donc des **pages d'accueil en `https://www.…`**
 - Fiabilité des étiquettes non auditée : à vérifier dans l'article source.
 
 ## 4. Seuils du Quality Gate
-Les seuils de `mlops/quality_gate/thresholds.yaml` sont un **plancher « baseline v1 » proposé par le membre A après avoir vu les résultats du
+Les seuils de `mlops/quality_gate/thresholds.yaml` sont un **plancher « baseline v1 » proposé après avoir vu les résultats du
 baseline** ; marges faibles sur le rappel (0,771 pour 0,75) et la ROC-AUC (0,908 pour 0,90). À valider avec l'équipe et l'encadrant, puis à relever
 dès que le modèle s'améliore. Logistic Regression (rappel test 0,747) **ne passerait pas** le gate.
 
@@ -53,7 +53,7 @@ dès que le modèle s'améliore. Logistic Regression (rappel test 0,747) **ne pa
 - Les modèles sont des fichiers sérialisés (joblib / MLflow-skops) : ne charger que des artefacts issus de ce pipeline. Le type
   `sklearn.tree._tree.Tree` est explicitement autorisé à la journalisation MLflow (`skops_trusted_types`).
 
-## 6. Serving et exploitation (membre B)
+## 6. Serving et exploitation
 - **Trafic, feedback et incident de rollback simulés** : `scripts/simulate_traffic.py` rejoue le jeu de test, avec un retour sur 100 % des prédictions.
   En production, le feedback est partiel, retardé et biaisé, car les analystes ne relisent que les URL alertées : le rappel en ligne serait alors surestimé.
 - **Fenêtre de dérive en mémoire** (500 requêtes) : elle est perdue au redémarrage et vidée à chaque `/admin/reload`. Une seule instance d'API est prévue (SQLite, pas de réplication).

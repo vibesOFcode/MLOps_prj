@@ -1,4 +1,4 @@
-# Pipeline Membre A — du dataset brut au Quality Gate.
+# Pipeline ML — du dataset brut au Quality Gate.
 # Reproduire : dvc repro      (téléchargement UCI ; hors-ligne : PHISHING_LOCAL_CSV=/chemin/fichier.csv dvc repro)
 # Les étapes registre (register / promote) ont des effets de bord MLflow : elles sont lancées via `make register` / `make promote`.
 stages:

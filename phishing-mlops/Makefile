@@ -11,7 +11,7 @@ export MLFLOW_DISABLE_AGENT_HINT=1
         scenario-stable scenario-degraded scenario-invalid feedback-report demo evidence
 
 help:
-	@echo "--- Membre A : données, modèle, gate, registre ---"
+	@echo "--- Données, modèle, gate, registre ---"
 	@echo "install            crée .venv (Python 3.12) et installe les dépendances"
 	@echo "test               lance pytest (unitaires + contrat d'API)"
 	@echo "repro              pipeline DVC : données -> features -> entraînement -> validation -> gate -> dérive"
@@ -21,7 +21,7 @@ help:
 	@echo "promote            applique la promotion (alias 'champion', ancien -> 'previous')"
 	@echo "drift              contrôle de dérive hors-ligne sur CURRENT=data/features/test.csv"
 	@echo "mlflow-ui          interface MLflow sur http://127.0.0.1:5000"
-	@echo "--- Membre B : serving, CI, monitoring, cycle de vie ---"
+	@echo "--- Serving, CI, monitoring, cycle de vie ---"
 	@echo "pipeline           repro + register + promote + export-model (commande unique, idempotente)"
 	@echo "registry-status    versions, alias et gate du registre MLflow"
 	@echo "export-model       exporte models:/phishing-url-detector@champion -> serving_model/"
@@ -72,7 +72,7 @@ mlflow-ui:
 
 all: test repro register promote
 
-# ------------------------------------------------------------------ Membre B --
+# ------------------------------------------- Serving, monitoring, cycle de vie --
 pipeline: repro
 	$(PY) -m mlops.quality_gate.gate --strict
 	@if $(PY) -m mlops.registry.status --has-champion; then \

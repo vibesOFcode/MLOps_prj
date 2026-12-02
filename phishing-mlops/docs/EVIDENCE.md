@@ -16,17 +16,17 @@ Exécution de référence : le 29/11/2026, sur Kali Linux (8 cœurs), avec Pytho
 | Données → code → paramètres → artefacts reliés | `make repro` | `dvc.yaml`, `dvc.lock` (md5 de chaque dépendance et sortie) |
 | Empreinte des données | `make repro` (étape ingest) | `reports/data_quality/provenance.json` : SHA-256 `a236549c…d1c6`, identique à la référence de `params.yaml` |
 | Suivi des expériences | `make mlflow-ui` | runs `logistic_regression`, `random_forest` et `challenger-*` avec paramètres, métriques et tags (`data_sha256`, `git_commit`, `feature_version`) |
-| Reproductibilité vérifiée | ré-exécution complète du pipeline sur une autre machine que celle du membre A | Random Forest : métriques **identiques au bit près** ; LR : écart max 4,8e-7, matrices de confusion identiques (`reports/model_evaluation/evaluation.json`, diff Git) |
+| Reproductibilité vérifiée | ré-exécution complète du pipeline sur une seconde machine | Random Forest : métriques **identiques au bit près** ; LR : écart max 4,8e-7, matrices de confusion identiques (`reports/model_evaluation/evaluation.json`, diff Git) |
 
 ## 3. Qualité des données et du modèle, Quality Gate
 | Exigence | Commande | Résultat / fichier |
 |---|---|---|
 | Contrôles automatisés (29 : données, features, performance, surapprentissage, robustesse) | `make repro` | `mlops/quality_gate/thresholds.yaml`, `reports/quality_gate/validation_measurements.json` |
 | **Cas nominal : PASS** | `make gate-strict` | `reports/quality_gate/validation_report.md` : PASS, 0 bloquant, 1 avertissement (`model.legit_path_flip`) |
-| **Cas d'échec réel : FAIL de latence** | 1re exécution du pipeline par le membre B | `reports/lifecycle/gate_fail_latency/validation_report.md` : `model.latency` p95 = 102 ms > 100 ms (RF avec `n_jobs=-1`). Correctif `configure_for_serving` (`src/training/models.py`) : p95 = 24 ms → PASS |
+| **Cas d'échec réel : FAIL de latence** | 1re ré-exécution du pipeline sur une seconde machine | `reports/lifecycle/gate_fail_latency/validation_report.md` : `model.latency` p95 = 102 ms > 100 ms (RF avec `n_jobs=-1`). Correctif `configure_for_serving` (`src/training/models.py`) : p95 = 24 ms → PASS |
 | **Cas d'échec : FAIL de performance** | `make challenger-fail` | `reports/lifecycle/challengers/lr_baseline/validation_report.md` : `perf.recall` 0,747 < 0,75 → **non enregistré** (`promotion_decision.md`) |
 | Décision explicable | – | chaque contrôle donne sa mesure, sa règle et sa gravité ; les décisions sont journalisées dans `reports/lifecycle/decision_log.jsonl` |
-| Tests | `make test` | 88 tests passent (65 du membre A + 23 du membre B) ; en CI, rapport JUnit `pytest-report.xml` |
+| Tests | `make test` | 88 tests passent (65 tests ML, gate, promotion, dérive + 23 tests API, rollback, feedback) ; en CI, rapport JUnit `pytest-report.xml` |
 
 ## 4. Service de prédiction, versionnement, packaging, CI
 | Exigence | Commande | Résultat / fichier |
@@ -65,7 +65,7 @@ Exécution de référence : le 29/11/2026, sur Kali Linux (8 cœurs), avec Pytho
 |---|---|
 | Rapport final | `docs/RAPPORT_FINAL.md` |
 | Démonstration nominale et échecs contrôlés | `scripts/demo.sh`, trace complète dans `reports/demo_run.log` |
-| Plan de soutenance et répartition de la parole | `docs/SOUTENANCE.md` |
+| Plan de soutenance | `docs/SOUTENANCE.md` |
 | Fonctionnalités simulées ou limitées, signalées explicitement | `docs/RAPPORT_FINAL.md` §8, `docs/LIMITATIONS.md` §6 |
 
 ## Captures d'écran (`docs/captures/`)

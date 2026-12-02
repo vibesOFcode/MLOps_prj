@@ -1,6 +1,6 @@
 # Rapport final : mettre en production un détecteur d'URL de phishing traçable
 
-Groupe de **2 membres**, alors que la consigne en prévoit 3 : le périmètre complet a été réparti entre les membres A et B (voir §9).
+Groupe de **2 membres**, alors que la consigne en prévoit 3.
 Chaque affirmation renvoie à une preuve, et la correspondance complète se trouve dans [`EVIDENCE.md`](EVIDENCE.md).
 
 ## 1. Besoin métier et décision prédictive
@@ -26,12 +26,12 @@ Les URL non bloquées restent couvertes par d'autres défenses (antivirus, sensi
 **Risques** : les artefacts de collecte du dataset (§8), une prévalence réelle bien plus faible (précision attendue d'environ 16 % à 1 % de prévalence, `LIMITATIONS.md` §3),
 des attaquants qui s'adaptent, et une dérive rapide (les URL de phishing ont une durée de vie courte).
 
-## 3. Chaîne de données et d'expérimentation (membre A)
+## 3. Chaîne de données et d'expérimentation
 - **DVC** (`dvc.yaml`, `dvc.lock`) : 10 étapes, de `ingest` à `drift_check`. Chaque dépendance et chaque sortie est hachée. La provenance (SHA-256 du CSV, licence, citation) est dans `reports/data_quality/provenance.json`.
 - **Nettoyage** : 425 doublons retirés, aucun label contradictoire. **Split** : `GroupShuffleSplit` par hôte (70/15/15), donc aucun hôte ni aucune URL n'est partagé entre sous-ensembles.
 - **Caractéristiques** : 34 caractéristiques lexicales (v1.0.0), extraites après suppression du schéma et du préfixe `www.` (artefacts du dataset). L'API utilise le **même code** d'extraction, ce que vérifie le contrôle `features.train_serve`.
 - **MLflow** : paramètres, métriques train/val/test et tags (`data_sha256`, `git_commit`, `feature_version`). Le candidat est choisi sur la **validation** (PR-AUC), et le test ne sert qu'une fois par décision.
-- **Reproductibilité vérifiée** : le membre B a ré-exécuté tout le pipeline sur une autre machine. Le Random Forest est identique au bit près, et la régression logistique diffère au plus de 4,8e-7 (matrices de confusion identiques).
+- **Reproductibilité vérifiée** : le pipeline a été ré-exécuté intégralement sur une seconde machine. Le Random Forest est identique au bit près, et la régression logistique diffère au plus de 4,8e-7 (matrices de confusion identiques).
 
 ## 4. Qualité, Quality Gate et décisions d'acceptation
 Le gate compte 29 contrôles (27 bloquants, 2 avertissements) : données, caractéristiques, performance, surapprentissage, robustesse et exploitation.
@@ -43,11 +43,11 @@ Un seul contrôle bloquant en échec donne **FAIL**, et le modèle n'est alors p
 | **Échec réel** : RF v1 lors de la 1re ré-exécution | **FAIL `model.latency`** (p95 102 ms) | `reports/lifecycle/gate_fail_latency/` |
 | **Échec de performance** : challenger LR | **FAIL `perf.recall`** (0,747) → non enregistré | `reports/lifecycle/challengers/lr_baseline/` |
 
-L'échec de latence n'a pas été mis en scène : sur la machine du membre B (8 cœurs), `n_jobs=-1` lançait un pool de threads **à chaque prédiction unitaire**.
-Le gate a bloqué ce problème, qui n'apparaissait pas sur la machine du membre A. Le correctif (`configure_for_serving` : `n_jobs=1` en inférence) est
+L'échec de latence n'a pas été mis en scène : sur la seconde machine (8 cœurs), `n_jobs=-1` lançait un pool de threads **à chaque prédiction unitaire**.
+Le gate a bloqué ce problème, qui n'apparaissait pas sur la machine d'origine. Le correctif (`configure_for_serving` : `n_jobs=1` en inférence) est
 appliqué **à la fois** dans le gate et dans l'API, pour que le gate mesure exactement ce qui est servi. Le p95 est passé à 24 ms.
 
-## 5. Service, registre, packaging, CI, mise en production (membre B)
+## 5. Service, registre, packaging, CI, mise en production
 - **Registre MLflow** `phishing-url-detector` avec les alias `candidate`, `champion`, `previous` et `rolled_back`. Chaque version porte des tags (`quality_gate`, `gate_warnings`, `data_sha256`, `source_run_id`…).
 - **Bundle de serving** (`serving/bundle.py`) : l'export de `@champion` produit `model.joblib`, `model_info.json` (version, run, tags, métriques de référence recalculées, SHA-256)
   et `reference_profile.json` (profil de dérive **recalculé pour la version servie**). L'API n'a pas besoin de MLflow : l'image est plus légère et ne dépend pas du serveur de suivi.
@@ -60,9 +60,9 @@ appliqué **à la fois** dans le gate et dans l'API, pour que le gate mesure exa
   gate PASS, puis politique champion/challenger, puis déplacement de l'alias `champion`, `make export-model` et `POST /admin/reload` (sans rebuild ni redémarrage).
   On revient en arrière par la même voie, en sens inverse (§7).
 
-## 6. Observabilité (membre B)
+## 6. Observabilité
 Les métriques de service (débit, erreurs, latence, entrées invalides) et de modèle (version, distribution des scores, part de phishing) sont complétées par la
-**dérive en ligne**. Elle utilise le PSI sur une fenêtre de 500 requêtes, calculé avec le même code que la dérive hors ligne du membre A, et la **performance en ligne** issue du feedback.
+**dérive en ligne**. Elle utilise le PSI sur une fenêtre de 500 requêtes, calculé avec le même code que la dérive hors ligne, et la **performance en ligne** issue du feedback.
 Dix règles d'alerte sont définies, chacune associée à une décision (`docs/OBSERVABILITY.md`).
 
 | Scénario | PSI des scores | Features en dérive | Prédictions phishing | FPR en ligne | Alertes | Décision |
@@ -74,7 +74,7 @@ Le scénario dégradé reproduit la limite connue (§8) : le monitoring détecte
 
 ## 7. Cycle de vie : feedback, promotion, réversibilité
 - **Feedback** : `/feedback` enregistre la vraie étiquette dans `runtime/feedback.db`. `make feedback-report` calcule la performance réelle, applique
-  `evaluate_retraining` (politique du membre A), produit la **file de revue** des faux positifs et faux négatifs, et journalise la décision.
+  `evaluate_retraining` (politique de réentraînement), produit la **file de revue** des faux positifs et faux négatifs, et journalise la décision.
 - **Action de suivi** : sur le scénario dégradé, le rapport conclut OUI (le déclencheur de performance contourne le garde-fou de volume). Les actions sont :
   rollback ou relèvement du seuil à court terme, puis un challenger entraîné avec les URL relues (des pages légitimes profondes).
 - **Non-promotion** : le challenger RF léger (v2) passe le gate, mais le gain est insuffisant (ΔF1 +0,0006 < +0,005 ; l'IC95 % [-0,0007 ; +0,0021] contient 0), donc il est **REJECT**.
@@ -96,13 +96,7 @@ Le scénario dégradé reproduit la limite connue (§8) : le monitoring détecte
 | Durées `for` des alertes | raccourcies pour la démonstration |
 | Modèle | hérite des artefacts du dataset (pages d'accueil légitimes uniquement) : **à ne pas déployer tel quel sur du trafic réel** (`LIMITATIONS.md`) |
 
-## 9. Répartition et contributions
-| Membre | Contribution |
-|---|---|
-| A | données, DVC, caractéristiques, entraînement LR/RF, évaluation, ablation, Quality Gate, registre, champion/challenger, dérive hors ligne, `DATA_CARD`, `LIMITATIONS`, `PROMOTION_POLICY` |
-| B | ré-exécution et vérification de la reproductibilité, correctif de latence, API et contrat, bundle, Docker, CI, Prometheus, alertes, Grafana, feedback, challengers, rollback, journal de décisions, démonstration, rapport final et dossier de preuves |
-
-## 10. Améliorations prioritaires
+## 9. Améliorations prioritaires
 1. **Données** : ajouter des URL légitimes avec chemins (par exemple issues d'un crawl de sites populaires), c'est la seule correction de fond de la limite principale.
 2. **Seuil** : l'optimiser selon le coût métier (FP contre FN) et la prévalence réelle, au lieu de 0,5.
 3. **Notifications** : Alertmanager, et réentraînement planifié dès que le volume d'étiquettes relues atteint le garde-fou (20 000).
