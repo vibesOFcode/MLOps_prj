@@ -7,7 +7,7 @@ STAGES = ingest clean split features train evaluate validate quality_gate drift_
 export MLFLOW_DISABLE_AGENT_HINT=1
 
 .PHONY: help install test repro gate gate-strict register promote promote-dry drift ablation mlflow-ui all \
-        pipeline registry-status export-model serve up down logs reload challenger-fail challenger-reject manual-promote rollback \
+        pipeline registry-status test-api export-model serve up down logs reload challenger-fail challenger-reject manual-promote rollback \
         scenario-stable scenario-degraded scenario-invalid feedback-report demo evidence
 
 help:
@@ -27,6 +27,7 @@ help:
 	@echo "export-model       exporte models:/phishing-url-detector@champion -> serving_model/"
 	@echo "serve              API locale sans Docker (uvicorn, port 8000)"
 	@echo "up / down / logs   docker compose : API :8000, Prometheus :9090, Grafana :3000"
+	@echo "test-api           teste les 25 cas de toutes les routes de l'API en marche"
 	@echo "reload             POST /admin/reload (recharge le bundle sans redémarrer)"
 	@echo "scenario-stable    trafic nominal + feedback       | scenario-degraded : trafic dérivé + feedback"
 	@echo "scenario-invalid   rafale d'entrées invalides (422)| feedback-report   : analyse du feedback -> décision"
@@ -98,6 +99,9 @@ down:
 
 logs:
 	docker compose logs -f api
+
+test-api:
+	API=$(API) bash scripts/test_api_live.sh
 
 reload:
 	curl -s -X POST -H "X-Admin-Token: $${ADMIN_TOKEN:-}" $(API)/admin/reload; echo

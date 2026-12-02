@@ -33,6 +33,7 @@ Exécution de référence : le 29/11/2026, sur Kali Linux (8 cœurs), avec Pytho
 |---|---|---|
 | Contrat d'API | `make up`, puis http://localhost:8000/docs | `docs/API_CONTRACT.md`, `serving/app.py` |
 | Tests du contrat (validation, 422, 404, 409, 503, invariance de schéma, batch, reload, bundle corrompu) | `make test` | `tests/test_api.py` (18 tests) |
+| Test de toutes les routes sur l'API réelle (Docker) | `make test-api` | `reports/monitoring/test_api_live.txt` : 25/25 conformes |
 | Registre et versionnement | `make register` / `make promote` | MLflow Model Registry `phishing-url-detector` : v1 champion, v2 challenger rejeté, puis dérogation et rollback ; alias `champion` / `previous` / `rolled_back` ; `reports/quality_gate/registration.json` |
 | Traçabilité registre → API | `curl localhost:8000/model-info` | version, `run_id`, `data_sha256`, gate, SHA-256 du modèle (`reports/demo_run.log`, étape 1) |
 | Packaging reproductible | `make up` | `Dockerfile` (python:3.12-slim, non-root, healthcheck), `requirements-serving.txt` (versions figées), `docker-compose.yml` (Prometheus v3.5.0, Grafana 12.1.0) |

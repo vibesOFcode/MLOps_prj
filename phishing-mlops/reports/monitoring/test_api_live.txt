@@ -1,0 +1,37 @@
+API testée : http://localhost:8000
+── Santé et traçabilité
+  ✔ GET /health                  API vivante, modèle chargé                     -> 200
+  ✔ GET /model-info              version, run MLflow, gate, hash des données     -> 200
+  ✔ GET /docs                    documentation OpenAPI (Swagger)                  -> 200
+── Prédiction
+  ✔ POST /predict                 URL de phishing                                  -> 200
+     -> is_phishing=True proba=1.0 version=1
+  ✔ POST /predict                 URL légitime                                    -> 200
+     -> is_phishing=False proba=0.18797476989847947
+  ✔ POST /predict/batch           lot de 3 URL                                     -> 200
+── Entrées invalides (contrat d'API)
+  ✔ POST /predict                 texte qui n'est pas une URL                      -> 422
+  ✔ POST /predict                 URL vide                                         -> 422
+  ✔ POST /predict                 schéma ftp:// refusé                           -> 422
+  ✔ POST /predict                 hôte sans domaine (localhost)                   -> 422
+  ✔ POST /predict                 URL de plus de 2048 caractères                  -> 422
+  ✔ POST /predict                 champ url manquant                               -> 422
+  ✔ POST /predict                 url de type nombre                               -> 422
+  ✔ POST /predict/batch           lot vide                                         -> 422
+  ✔ POST /predict/batch           lot de 101 URL (max 100)                         -> 422
+── Feedback
+  ✔ POST /feedback                vraie étiquette acceptée                       -> 200
+  ✔ POST /feedback                2e retour sur la même prédiction               -> 409
+  ✔ POST /feedback                prediction_id inconnu                            -> 404
+  ✔ POST /feedback                étiquette invalide                              -> 422
+── Monitoring
+  ✔ GET /monitoring/drift        dérive + décision de réentraînement          -> 200
+  ✔ GET /monitoring/performance  performance en ligne vs référence              -> 200
+  ✔ GET /metrics                 métriques Prometheus                            -> 200
+     -> métriques phishing_* présentes
+── Administration
+  ✔ POST /admin/reload            rechargement à chaud du modèle                 -> 200
+  ✔ POST /admin/reset-monitoring  remise à zéro de la fenêtre de dérive        -> 200
+  ✔ GET /nexiste-pas             route inexistante                                -> 404
+
+Résultat : 25 conformes, 0 non conformes
