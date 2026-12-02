@@ -68,10 +68,16 @@ Exécution de référence : le 29/11/2026, sur Kali Linux (8 cœurs), avec Pytho
 | Plan de soutenance et répartition de la parole | `docs/SOUTENANCE.md` |
 | Fonctionnalités simulées ou limitées, signalées explicitement | `docs/RAPPORT_FINAL.md` §8, `docs/LIMITATIONS.md` §6 |
 
-## Captures d'écran à ajouter (`docs/captures/`)
-Elles se prennent après `make up && make demo`. Elles ne peuvent pas être générées automatiquement :
-1. Grafana, dashboard pendant le scénario dégradé (PSI des scores, FPR en ligne vs seuil).
-2. Prometheus `/alerts`, avec les 4 alertes en `firing`.
-3. MLflow UI, registre `phishing-url-detector` avec les alias.
-4. Swagger `/docs` avec une réponse 422.
-5. GitHub Actions, run vert.
+## Captures d'écran (`docs/captures/`)
+| Capture | Ce qu'elle prouve |
+|---|---|
+| `docs/captures/01_grafana_degrade.png` | scénario dégradé : PSI des scores ≈ 1,85, 53 % des caractéristiques en dérive (au-dessus des seuils) |
+| `docs/captures/02_prometheus_alertes.png` | 4 alertes de modèle en **FIRING** (PredictionDrift, FeatureDrift, PhishingRateAnomaly, OnlineFprSpike) |
+| `docs/captures/03_grafana_stable.png` | retour au scénario stable : PSI et part de phishing (90 % → 35 %) redescendent |
+| `docs/captures/04_prometheus_ok.png` | toutes les alertes revenues à **INACTIVE** |
+| `docs/captures/05_mlflow_registre.png` | modèles journalisés ; v1 (random_forest) et v2 (challenger rf_light) enregistrées dans le registre |
+| `docs/captures/06_mlflow_runs.png` | runs MLflow : entraînements LR/RF et challengers, avec durée et modèle produit |
+| `docs/captures/07_swagger_422.png` | contrat d'API : une entrée invalide est refusée (422) avec un message explicite |
+| `docs/captures/08_swagger_predict.png` | prédiction nominale (200) : probabilité, décision, version du modèle |
+| `docs/captures/09a_ci_liste.png`, `docs/captures/09b_ci_jobs.png` | CI GitHub Actions verte : tests, quality-gate et docker |
+| `docs/captures/10_test_api.png` | `make test-api` : 25 cas sur toutes les routes de l'API réelle, 25 conformes |
