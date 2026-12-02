@@ -75,9 +75,9 @@ Exécution de référence : le 29/11/2026, sur Kali Linux (8 cœurs), avec Pytho
 | `docs/captures/02_prometheus_alertes.png` | 4 alertes de modèle en **FIRING** (PredictionDrift, FeatureDrift, PhishingRateAnomaly, OnlineFprSpike) |
 | `docs/captures/03_grafana_stable.png` | retour au scénario stable : PSI et part de phishing (90 % → 35 %) redescendent |
 | `docs/captures/04_prometheus_ok.png` | toutes les alertes revenues à **INACTIVE** |
-| `docs/captures/05_mlflow_registre.png` | modèles journalisés ; v1 (random_forest) et v2 (challenger rf_light) enregistrées dans le registre |
+| `docs/captures/05_mlflow_registre.png` | registre MLflow : v1 = `@champion` ; v2 = `@candidate` + `@rolled_back`, avec les tags `forced_promotion` et `rolled_back` (preuve du rollback) |
 | `docs/captures/06_mlflow_runs.png` | runs MLflow : entraînements LR/RF et challengers, avec durée et modèle produit |
 | `docs/captures/07_swagger_422.png` | contrat d'API : une entrée invalide est refusée (422) avec un message explicite |
 | `docs/captures/08_swagger_predict.png` | prédiction nominale (200) : probabilité, décision, version du modèle |
-| `docs/captures/09a_ci_liste.png`, `docs/captures/09b_ci_jobs.png` | CI GitHub Actions verte : tests, quality-gate et docker |
+| `docs/captures/09a_ci_liste.png`, `docs/captures/09b_ci_jobs.png` | CI GitHub Actions verte : tests → docker, quality-gate, sans avertissement, rapport pytest en artefact |
 | `docs/captures/10_test_api.png` | `make test-api` : 25 cas sur toutes les routes de l'API réelle, 25 conformes |
