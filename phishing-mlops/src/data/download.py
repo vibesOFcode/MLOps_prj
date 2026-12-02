@@ -29,7 +29,7 @@ def main() -> None:
         origin = "local_copy"
     else:
         print(f"Téléchargement : {p['url']}")
-        with urllib.request.urlopen(p["url"], timeout=120) as r:  # noqa: S310 (URL fixe, depuis params.yaml)
+        with urllib.request.urlopen(p["url"], timeout=120) as r:
             payload = r.read()
         with zipfile.ZipFile(io.BytesIO(payload)) as z:
             member = next(n for n in z.namelist() if n.endswith(p["csv_name"]))

@@ -11,8 +11,17 @@ import joblib
 import pandas as pd
 
 from src.common import (
-    FEATURES_DIR, MODELS_DIR, TARGET, configure_mlflow, ensure_experiment, git_commit,
-    load_params, read_json, sha256_file, write_json, RAW_DIR,
+    FEATURES_DIR,
+    MODELS_DIR,
+    RAW_DIR,
+    TARGET,
+    configure_mlflow,
+    ensure_experiment,
+    git_commit,
+    load_params,
+    read_json,
+    sha256_file,
+    write_json,
 )
 from src.evaluation.metrics import compute_metrics
 from src.features.url_features import FEATURE_NAMES, FEATURE_VERSION
@@ -25,7 +34,6 @@ def load_xy(name: str) -> tuple[pd.DataFrame, pd.Series]:
 
 
 def main() -> None:
-    import mlflow
     from mlflow.models import infer_signature
 
     params = load_params()

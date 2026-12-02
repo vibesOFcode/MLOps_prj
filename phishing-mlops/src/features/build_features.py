@@ -4,7 +4,11 @@ from __future__ import annotations
 import pandas as pd
 
 from src.common import FEATURES_DIR, PROCESSED_DIR, TARGET, write_json
-from src.features.url_features import FEATURE_NAMES, FEATURE_VERSION, extract_features_df
+from src.features.url_features import (
+    FEATURE_NAMES,
+    FEATURE_VERSION,
+    extract_features_df,
+)
 
 
 def main() -> None:

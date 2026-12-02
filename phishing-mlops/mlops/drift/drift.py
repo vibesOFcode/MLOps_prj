@@ -14,7 +14,15 @@ import pandas as pd
 import yaml
 from scipy.stats import ks_2samp
 
-from src.common import FEATURES_DIR, MODELS_DIR, REPORTS_DIR, ROOT, load_params, read_json, write_json
+from src.common import (
+    FEATURES_DIR,
+    MODELS_DIR,
+    REPORTS_DIR,
+    ROOT,
+    load_params,
+    read_json,
+    write_json,
+)
 from src.features.url_features import FEATURE_NAMES
 
 PROFILE = ROOT / "mlops" / "drift" / "reference_profile.json"
@@ -51,7 +59,7 @@ def build_profile(X_ref: pd.DataFrame, scores_ref: np.ndarray, n_bins: int, top_
         e = make_edges(X_ref[f].to_numpy(), n_bins)
         feats[f] = {"edges": e.tolist(), "props": bin_props(X_ref[f].to_numpy(), e).tolist()}
     se = make_edges(scores_ref, n_bins)
-    return {"n_rows": int(len(X_ref)), "n_bins": n_bins, "features": feats, "top_features": top_features,
+    return {"n_rows": len(X_ref), "n_bins": n_bins, "features": feats, "top_features": top_features,
             "score": {"edges": se.tolist(), "props": bin_props(scores_ref, se).tolist()}}
 
 
@@ -71,7 +79,7 @@ def compute_drift(profile: dict, X_cur: pd.DataFrame, scores_cur: np.ndarray, po
     sv = psi(np.array(s["props"]), bin_props(scores_cur, np.array(s["edges"])))
     n_sig = sum(r["status"] == "significant" for r in rows.values())
     return {
-        "n_current_rows": int(len(X_cur)),
+        "n_current_rows": len(X_cur),
         "features": rows,
         "score": {"psi": sv, "status": psi_status(sv, policy)},
         "summary": {

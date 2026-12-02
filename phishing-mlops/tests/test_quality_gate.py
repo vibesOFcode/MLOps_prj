@@ -60,6 +60,7 @@ def test_boundary_values_are_inclusive():
 
 def test_real_thresholds_file_is_well_formed():
     import yaml
+
     from mlops.quality_gate.gate import OPS, THRESHOLDS
     spec = yaml.safe_load(THRESHOLDS.read_text(encoding="utf-8"))
     ids = [c["id"] for c in spec["checks"]]

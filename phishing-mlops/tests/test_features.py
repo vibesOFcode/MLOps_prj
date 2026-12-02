@@ -4,7 +4,11 @@ import numpy as np
 import pytest
 
 from src.features.url_features import (
-    COMMON_TLDS, FEATURE_NAMES, FEATURE_VERSION, extract_features, extract_features_df,
+    COMMON_TLDS,
+    FEATURE_NAMES,
+    FEATURE_VERSION,
+    extract_features,
+    extract_features_df,
 )
 
 URLS = [

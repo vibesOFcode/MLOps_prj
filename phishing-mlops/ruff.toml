@@ -1,0 +1,9 @@
+# Linter : `make lint` (ruff check .)
+[lint]
+# BLE001 : les appels au registre MLflow et le rechargement du modèle capturent volontairement
+# toute exception, pour afficher un message clair (ou garder l'ancien modèle) au lieu de planter.
+ignore = ["BLE001"]
+
+[lint.flake8-bugbear]
+# Depends() en valeur par défaut est le mécanisme normal d'injection de FastAPI.
+extend-immutable-calls = ["fastapi.Depends"]

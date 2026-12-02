@@ -103,10 +103,10 @@ class State:
         self.model = self.info = self.profile = None
         policy = yaml.safe_load(Path(DRIFT_POLICY).read_text(encoding="utf-8"))
         self.policy = policy
-        self.monitor = Monitor(policy, window=int(os.environ.get("DRIFT_WINDOW", 500)),
-                               min_rows=int(os.environ.get("DRIFT_MIN_ROWS", 200)),
-                               every=int(os.environ.get("DRIFT_EVERY", 50)))
-        self.store = Store(os.environ.get("FEEDBACK_DB", ROOT / "runtime" / "feedback.db"))
+        self.monitor = Monitor(policy, window=int(os.environ.get("DRIFT_WINDOW", "500")),
+                               min_rows=int(os.environ.get("DRIFT_MIN_ROWS", "200")),
+                               every=int(os.environ.get("DRIFT_EVERY", "50")))
+        self.store = Store(os.environ.get("FEEDBACK_DB", str(ROOT / "runtime" / "feedback.db")))
         self.model_dir = Path(os.environ.get("MODEL_DIR", DEFAULT_DIR))
 
     def load(self) -> dict:

@@ -11,14 +11,21 @@ from __future__ import annotations
 
 import pandas as pd
 
-from src.common import INTERIM_DIR, RAW_DIR, REPORTS_DIR, TARGET, load_params, write_json
+from src.common import (
+    INTERIM_DIR,
+    RAW_DIR,
+    REPORTS_DIR,
+    TARGET,
+    load_params,
+    write_json,
+)
 from src.features.url_parsing import group_key
 
 KEEP = ["URL", "label"]
 
 
 def clean_dataframe(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    stats: dict = {"n_rows_raw": int(len(df))}
+    stats: dict = {"n_rows_raw": len(df)}
     df = df[KEEP].copy()
     df["URL"] = df["URL"].astype("string").str.strip()
 
@@ -41,7 +48,7 @@ def clean_dataframe(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     df[TARGET] = (1 - df["label"]).astype(int)
     df["group"] = df["URL"].map(group_key)
     df = df[["URL", "group", TARGET]].reset_index(drop=True)
-    stats["n_rows_clean"] = int(len(df))
+    stats["n_rows_clean"] = len(df)
     return df, stats
 
 
@@ -53,7 +60,7 @@ def quality_report(raw: pd.DataFrame, clean: pd.DataFrame, stats: dict) -> dict:
     return {
         **stats,
         "null_cells_clean": int(clean.isna().sum().sum()),
-        "n_distinct_groups": int(len(g)),
+        "n_distinct_groups": len(g),
         "max_urls_per_group": int(g["size"].max()),
         "groups_with_both_classes": int((g["nunique"] > 1).sum()),
         "class_balance": {

@@ -26,7 +26,7 @@ Exécution de référence : le 29/11/2026, sur Kali Linux (8 cœurs), avec Pytho
 | **Cas d'échec réel : FAIL de latence** | 1re ré-exécution du pipeline sur une seconde machine | `reports/lifecycle/gate_fail_latency/validation_report.md` : `model.latency` p95 = 102 ms > 100 ms (RF avec `n_jobs=-1`). Correctif `configure_for_serving` (`src/training/models.py`) : p95 = 24 ms → PASS |
 | **Cas d'échec : FAIL de performance** | `make challenger-fail` | `reports/lifecycle/challengers/lr_baseline/validation_report.md` : `perf.recall` 0,747 < 0,75 → **non enregistré** (`promotion_decision.md`) |
 | Décision explicable | – | chaque contrôle donne sa mesure, sa règle et sa gravité ; les décisions sont journalisées dans `reports/lifecycle/decision_log.jsonl` |
-| Tests | `make test` | 88 tests passent (65 tests ML, gate, promotion, dérive + 23 tests API, rollback, feedback) ; en CI, rapport JUnit `pytest-report.xml` |
+| Tests et style | `make test`, `make lint` | 88 tests passent, ruff sans remarque (65 tests ML, gate, promotion, dérive + 23 tests API, rollback, feedback) ; en CI, rapport JUnit `pytest-report.xml` |
 
 ## 4. Service de prédiction, versionnement, packaging, CI
 | Exigence | Commande | Résultat / fichier |
@@ -37,7 +37,7 @@ Exécution de référence : le 29/11/2026, sur Kali Linux (8 cœurs), avec Pytho
 | Registre et versionnement | `make register` / `make promote` | MLflow Model Registry `phishing-url-detector` : v1 champion, v2 challenger rejeté, puis dérogation et rollback ; alias `champion` / `previous` / `rolled_back` ; `reports/quality_gate/registration.json` |
 | Traçabilité registre → API | `curl localhost:8000/model-info` | version, `run_id`, `data_sha256`, gate, SHA-256 du modèle (`reports/demo_run.log`, étape 1) |
 | Packaging reproductible | `make up` | `Dockerfile` (python:3.12-slim, non-root, healthcheck), `requirements-serving.txt` (versions figées), `docker-compose.yml` (Prometheus v3.5.0, Grafana 12.1.0) |
-| CI | push sur `main` | `../.github/workflows/ci.yml` : tests, gate `--strict`, build Docker + smoke test, pipeline complet hebdomadaire |
+| CI | chaque push (toutes les branches) et pull request | `../.github/workflows/ci.yml` : tests, gate `--strict`, build Docker + smoke test, pipeline complet hebdomadaire |
 | Stratégie de mise en production | – | `docs/RAPPORT_FINAL.md` §5 (bundle immuable, rechargement à chaud, promotion par alias) |
 
 ## 5. Observabilité

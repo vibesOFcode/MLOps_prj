@@ -6,7 +6,7 @@ API ?= http://localhost:8000
 STAGES = ingest clean split features train evaluate validate quality_gate drift_reference drift_check
 export MLFLOW_DISABLE_AGENT_HINT=1
 
-.PHONY: help install test repro gate gate-strict register promote promote-dry drift ablation mlflow-ui all \
+.PHONY: help install test lint repro gate gate-strict register promote promote-dry drift ablation mlflow-ui all \
         pipeline registry-status test-api export-model serve up down logs reload challenger-fail challenger-reject manual-promote rollback \
         scenario-stable scenario-degraded scenario-invalid feedback-report demo evidence
 
@@ -14,6 +14,7 @@ help:
 	@echo "--- Données, modèle, gate, registre ---"
 	@echo "install            crée .venv (Python 3.12) et installe les dépendances"
 	@echo "test               lance pytest (unitaires + contrat d'API)"
+	@echo "lint               vérifie le style du code avec ruff (pip install ruff)"
 	@echo "repro              pipeline DVC : données -> features -> entraînement -> validation -> gate -> dérive"
 	@echo "gate-strict        rejoue le Quality Gate, code retour 1 si FAIL (CI)"
 	@echo "register           enregistre le candidat dans MLflow (si gate = PASS), alias 'candidate'"
@@ -43,6 +44,9 @@ install:
 
 test:
 	$(PY) -m pytest -q
+
+lint:
+	$(PY) -m ruff check .
 
 # Étapes lancées une par une : contourne un faux « output is busy » du verrou DVC 3.67 lors d'un `dvc repro` global.
 repro:

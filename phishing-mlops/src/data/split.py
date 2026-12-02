@@ -4,7 +4,14 @@ from __future__ import annotations
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
-from src.common import INTERIM_DIR, PROCESSED_DIR, REPORTS_DIR, TARGET, load_params, write_json
+from src.common import (
+    INTERIM_DIR,
+    PROCESSED_DIR,
+    REPORTS_DIR,
+    TARGET,
+    load_params,
+    write_json,
+)
 
 
 def group_split(df: pd.DataFrame, val_size: float, test_size: float, seed: int):
@@ -34,7 +41,7 @@ def manifest(train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame, seed: i
         "overall_phishing_rate": float(overall),
         "splits": {
             k: {
-                "n_rows": int(len(d)),
+                "n_rows": len(d),
                 "share": float(len(d) / total),
                 "n_groups": len(g[k]),
                 "phishing_rate": float(d[TARGET].mean()),

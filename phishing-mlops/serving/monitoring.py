@@ -122,7 +122,7 @@ class Monitor:
         recall = tp / (tp + fn) if tp + fn else 0.0
         precision = tp / (tp + fp) if tp + fp else 0.0
         online = {
-            "n_labeled": int(len(y)),
+            "n_labeled": len(y),
             "recall": recall,
             "fpr": fp / (fp + tn) if fp + tn else 0.0,
             "precision": precision,

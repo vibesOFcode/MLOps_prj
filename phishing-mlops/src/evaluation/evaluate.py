@@ -5,15 +5,26 @@ import joblib
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
-from sklearn.metrics import ConfusionMatrixDisplay, PrecisionRecallDisplay, RocCurveDisplay  # noqa: E402
-
-from src.common import (  # noqa: E402
-    FEATURES_DIR, MODELS_DIR, REPORTS_DIR, TARGET, configure_mlflow, load_params, read_json, write_json,
+import matplotlib.pyplot as plt
+import pandas as pd
+from sklearn.metrics import (
+    ConfusionMatrixDisplay,
+    PrecisionRecallDisplay,
+    RocCurveDisplay,
 )
-from src.evaluation.metrics import compute_metrics  # noqa: E402
-from src.features.url_features import FEATURE_NAMES  # noqa: E402
+
+from src.common import (
+    FEATURES_DIR,
+    MODELS_DIR,
+    REPORTS_DIR,
+    TARGET,
+    configure_mlflow,
+    load_params,
+    read_json,
+    write_json,
+)
+from src.evaluation.metrics import compute_metrics
+from src.features.url_features import FEATURE_NAMES
 
 OUT = REPORTS_DIR / "model_evaluation"
 KEYS = ["accuracy", "precision", "recall", "f1", "fpr", "roc_auc", "pr_auc", "brier"]

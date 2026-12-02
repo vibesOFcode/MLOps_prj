@@ -12,7 +12,7 @@ import argparse
 import math
 import operator
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -46,7 +46,7 @@ def build_report(measurements: dict, spec: dict) -> dict:
     return {
         "status": decide(results),
         "thresholds_version": spec["version"],
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": git_commit(),
         "candidate": measurements.get("candidate"),
         "candidate_run_id": measurements.get("candidate_run_id"),
@@ -71,8 +71,8 @@ def to_markdown(rep: dict) -> str:
     lines = [
         f"# Rapport de validation — Quality Gate : **{rep['status']}**",
         "",
-        f"Candidat : `{rep['candidate']}` (run MLflow `{rep['candidate_run_id']}`) · features v{rep['feature_version']} · "
-        f"seuils v{rep['thresholds_version']} · {rep['generated_at']}",
+        (f"Candidat : `{rep['candidate']}` (run MLflow `{rep['candidate_run_id']}`) · features v{rep['feature_version']} · "
+         f"seuils v{rep['thresholds_version']} · {rep['generated_at']}"),
         "",
         f"**{rep['n_checks']} contrôles** — {rep['n_blocking_failed']} bloquant(s) en échec, {rep['n_warnings']} avertissement(s).",
         "",

@@ -22,7 +22,7 @@ def compute_metrics(y_true, y_proba, threshold: float = 0.5) -> dict[str, float]
     recall = div(tp, tp + fn)
     both_classes = len(np.unique(y_true)) == 2
     return {
-        "n": int(len(y_true)),
+        "n": len(y_true),
         "accuracy": div(tp + tn, len(y_true)),
         "precision": precision,
         "recall": recall,

@@ -2,7 +2,14 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from mlops.drift.drift import POLICY, bin_props, build_profile, compute_drift, evaluate_retraining, psi
+from mlops.drift.drift import (
+    POLICY,
+    bin_props,
+    build_profile,
+    compute_drift,
+    evaluate_retraining,
+    psi,
+)
 from src.features.url_features import FEATURE_NAMES
 
 POL = yaml.safe_load(POLICY.read_text(encoding="utf-8"))

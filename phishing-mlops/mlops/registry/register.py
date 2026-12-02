@@ -8,7 +8,14 @@ from __future__ import annotations
 from mlflow import MlflowClient
 
 from mlops.lifecycle.decision_log import log_decision
-from src.common import MODELS_DIR, REPORTS_DIR, configure_mlflow, load_params, read_json, write_json
+from src.common import (
+    MODELS_DIR,
+    REPORTS_DIR,
+    configure_mlflow,
+    load_params,
+    read_json,
+    write_json,
+)
 
 OUT = REPORTS_DIR / "quality_gate" / "registration.json"
 

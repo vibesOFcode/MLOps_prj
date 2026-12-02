@@ -1,6 +1,6 @@
 # Rapport de validation — Quality Gate : **PASS**
 
-Candidat : `random_forest` (run MLflow `ee657e980ed04f95a78f92df1cb972e0`) · features v1.0.0 · seuils v1 · 2026-12-01T19:13:01+00:00
+Candidat : `random_forest` (run MLflow `ee657e980ed04f95a78f92df1cb972e0`) · features v1.0.0 · seuils v1 · 2026-12-02T14:01:07+00:00
 
 **29 contrôles** — 0 bloquant(s) en échec, 1 avertissement(s).
 

@@ -4,7 +4,7 @@ import yaml
 from mlops.registry.promote import POLICY, bootstrap_delta_f1, decide
 
 POLICY_CFG = yaml.safe_load(POLICY.read_text(encoding="utf-8"))
-BASE = dict(f1=0.84, pr_auc=0.92, recall=0.77, precision=0.93, fpr=0.04)
+BASE = {"f1": 0.84, "pr_auc": 0.92, "recall": 0.77, "precision": 0.93, "fpr": 0.04}
 
 
 def _chall(**kw):

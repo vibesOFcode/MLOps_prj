@@ -49,13 +49,13 @@ def analyze(df: pd.DataFrame, info: dict, profile: dict, policy: dict) -> dict:
     perf = None
     if len(lab):
         m = compute_metrics(lab["true_label"].astype(int), lab["score"], info["decision_threshold"])
-        perf = {"n_labeled": int(len(lab)), "recall": m["recall"], "fpr": m["fpr"], "precision": m["precision"], "f1": m["f1"],
+        perf = {"n_labeled": len(lab), "recall": m["recall"], "fpr": m["fpr"], "precision": m["precision"], "f1": m["f1"],
                 "ref_recall": ref["recall"], "ref_fpr": ref["fpr"], "tp": m["tp"], "fp": m["fp"], "fn": m["fn"], "tn": m["tn"]}
     X = pd.DataFrame([json.loads(s) for s in df["features"]], columns=FEATURE_NAMES)
     drift = compute_drift(profile, X, df["score"].to_numpy(), policy) if len(df) else None
-    decision = evaluate_retraining(drift, policy, perf=perf, n_new_labeled=int(len(lab))) if drift else \
+    decision = evaluate_retraining(drift, policy, perf=perf, n_new_labeled=len(lab)) if drift else \
         {"retrain": False, "triggers": [], "blocked_by": ["aucune prédiction"]}
-    return {"n_predictions": int(len(df)), "n_labeled": int(len(lab)), "online_performance": perf,
+    return {"n_predictions": len(df), "n_labeled": len(lab), "online_performance": perf,
             "drift_summary": drift and {"score": drift["score"], **drift["summary"]}, "retraining_decision": decision}
 
 
@@ -85,8 +85,8 @@ def to_markdown(res: dict, info: dict) -> str:
                   f"Matrice : TP={p['tp']} FP={p['fp']} FN={p['fn']} TN={p['tn']}", ""]
     if s:
         cles = ", ".join(s["top_features_significant"]) or "aucune"
-        lines += [f"Dérive : PSI des scores **{s['score']['psi']:.3f}** ({s['score']['status']}), "
-                  f"{s['n_significant']} caractéristiques significatives, clés en dérive : {cles}", ""]
+        lines += [(f"Dérive : PSI des scores **{s['score']['psi']:.3f}** ({s['score']['status']}), "
+                   f"{s['n_significant']} caractéristiques significatives, clés en dérive : {cles}"), ""]
     lines += [f"## Décision de réentraînement : **{'OUI' if d['retrain'] else 'NON'}**"]
     lines += [f"- {t}" for t in d["triggers"]] or ["- aucun déclencheur"]
     lines += [f"- ⛔ {b}" for b in d["blocked_by"]]
@@ -116,7 +116,7 @@ def main() -> None:
     queue.parent.mkdir(parents=True, exist_ok=True)
     errs.assign(error=np.where(errs["pred"] == 1, "false_positive", "false_negative"))[
         ["prediction_id", "ts", "url", "score", "pred", "true_label", "error"]].to_csv(queue, index=False)
-    res["review_queue"] = {"path": str(queue.relative_to(ROOT)), "n": int(len(errs))}
+    res["review_queue"] = {"path": str(queue.relative_to(ROOT)), "n": len(errs)}
 
     suffix = f"_{a.tag}" if a.tag else ""
     write_json(res, OUT / f"feedback_report{suffix}.json")
